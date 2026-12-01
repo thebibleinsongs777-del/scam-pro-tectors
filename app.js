@@ -1016,34 +1016,45 @@
 
   function emailReports() {
     if (!reports.length) return;
+    const TO = 'Myersx3Builders@gmail.com';
+    const ascii = (value) => String(value)
+      .replace(/[\u2018\u2019]/g, "'")
+      .replace(/[\u201C\u201D]/g, '"')
+      .replace(/[\u2013\u2014]/g, '-')
+      .replace(/\u00b7/g, '|')
+      .replace(/\u2026/g, '...')
+      .replace(/[^\x20-\x7E\n]/g, '');
+
     const lines = [];
     let size = 0;
 
     for (const [index, report] of reports.entries()) {
       const bits = [
-        `App: ${report.app}`,
-        `Promised: ${report.promised === null ? 'not stated' : money(report.promised)}`,
-        `Received: ${report.received === null ? 'not stated' : money(report.received)}`,
+        `${ascii(report.app)} - promised ${report.promised === null ? 'not stated' : money(report.promised)}`,
+        `received ${report.received === null ? 'not stated' : money(report.received)}`,
       ];
-      if (report.note) bits.push(`Note: ${String(report.note).replace(/\s+/g, ' ').slice(0, 140)}`);
-      if (report.dateLabel) bits.push(`Logged: ${report.dateLabel}`);
+      if (report.note) bits.push(`note: ${ascii(String(report.note).replace(/\s+/g, ' ')).slice(0, 80)}`);
+      if (report.dateLabel) bits.push(`logged ${ascii(report.dateLabel)}`);
 
-      const line = bits.join(' · ');
-      if (size + line.length > 1100) {
-        lines.push(`…and ${reports.length - index} more — attach the CSV for the full log.`);
+      const line = bits.join(', ');
+      if (size + line.length > 700) {
+        lines.push(`...and ${reports.length - index} more (the CSV export has the full log).`);
         break;
       }
       lines.push(line);
-      size += line.length + 2;
+      size += line.length + 1;
     }
 
-    const subject = `Payout log — ${reports.length} report${reports.length === 1 ? '' : 's'}`;
-    const body = `Payout log from Scam Pro-Tectors\n\n${lines.join('\n\n')}\n\nSent from the local log in my browser.`;
-    window.location.href = `mailto:Myersx3Builders@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const subject = ascii(`Payout log - ${reports.length} report${reports.length === 1 ? '' : 's'}`);
+    const body = ascii(`Payout log from Scam Pro-Tectors\n\n${lines.join('\n')}\n\nSent from the local log in my browser.`);
+
+    // The address goes in the path and the text stays ASCII: a percent-encoded em
+    // dash or an over-long body makes some mail handlers open an empty draft.
+    window.location.assign(`mailto:${TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`);
 
     const status = $('#emailStatus');
     if (status) {
-      status.textContent = 'Opening a draft in your mail app. If nothing opened, use Export CSV and email it to Myersx3Builders@gmail.com.';
+      status.textContent = 'Draft opened in your mail app, addressed to Myersx3Builders@gmail.com. If it opens empty, copy that address and attach the CSV export instead.';
       window.setTimeout(() => { if (status.textContent) status.textContent = ''; }, 9000);
     }
   }
