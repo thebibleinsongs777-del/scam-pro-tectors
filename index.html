@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Scam Pro-Tecters — what money-making apps actually pay</title>
+<meta name="description" content="Independent dossiers on money-making apps: what they advertise, what they actually pay, and how much of your hour goes to ads." />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#top" aria-label="Scam Pro-Tecters, back to top">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M16 3.2 27 7.2v8.6c0 7.2-5 11.4-11 13.2-6-1.8-11-6-11-13.2V7.2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+        <path d="M10.4 16h11.2" stroke="currentColor" stroke-width="1.7" />
+        <circle cx="16" cy="16" r="3.1" fill="currentColor" />
+      </svg>
+      <span class="brand-name">Scam Pro-Tecters<span class="brand-sub">money-app intel</span></span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#scan">Scan an app</a>
+      <a href="#dossiers">Dossiers</a>
+      <a href="#report">Report an app</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <p class="eyebrow"><span class="live" aria-hidden="true"></span>Independent payout tracking · <span id="dossierCount">100</span> dossiers · updated Dec 1, 2026</p>
+      <h1>They promise <span class="strike">$500 a week</span>.<br />We count what <em>actually</em> lands.</h1>
+      <p class="lede">Rewards apps, task apps, cashback, tap games, play-to-earn, "investing". We read the ad, track the cashouts, and publish the distance between the two.</p>
+
+      <div class="searchbar">
+        <svg class="search-icon" viewBox="0 0 20 20" aria-hidden="true">
+          <circle cx="8.7" cy="8.7" r="5.4" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <path d="m13 13 4.2 4.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <label class="sr-only" for="search">Search apps</label>
+        <input id="search" type="search" autocomplete="off" spellcheck="false" placeholder="Search an app — CashKing, TapFarm, Vaultly…" />
+        <kbd class="kbd" aria-hidden="true">/</kbd>
+      </div>
+
+      <p class="hero-hint">Not listed yet? <a href="#scan">Score any app from its own numbers →</a></p>
+
+      <dl class="stats" id="stats"></dl>
+    </section>
+
+    <section id="scan" class="section">
+      <div class="section-head">
+        <div>
+          <p class="kicker">01 — Scan any app</p>
+          <h2>Put a number on it.</h2>
+        </div>
+        <p class="section-note">Scored in this page from your inputs, using the four published weights. Nothing is uploaded.</p>
+      </div>
+
+      <div class="scanner">
+        <form class="scan-form" id="scanForm" autocomplete="off" novalidate>
+          <div class="field">
+            <label for="sName">App name <span>optional</span></label>
+            <input id="sName" type="text" maxlength="60" placeholder="The app you are checking" />
+          </div>
+
+          <div class="field">
+            <label for="sAdvertised">Advertised pay <span>per hour</span></label>
+            <div class="money-input"><span aria-hidden="true">$</span>
+              <input id="sAdvertised" type="number" min="0" step="0.5" inputmode="decimal" placeholder="15" required />
+            </div>
+          </div>
+
+          <div class="field-pair">
+            <div class="field">
+              <label for="sPaid">Actually paid</label>
+              <div class="money-input"><span aria-hidden="true">$</span>
+                <input id="sPaid" type="number" min="0" step="0.5" inputmode="decimal" placeholder="12" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="sHours">Hours spent</label>
+              <input id="sHours" type="number" min="1" step="1" inputmode="numeric" placeholder="10" />
+            </div>
+          </div>
+
+          <div class="field-pair">
+            <div class="field">
+              <label for="sThreshold">Cashout threshold</label>
+              <div class="money-input"><span aria-hidden="true">$</span>
+                <input id="sThreshold" type="number" min="0" step="0.5" inputmode="decimal" placeholder="50" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="sHistory">Payout history</label>
+              <select id="sHistory">
+                <option value="ontime">Paid on time, every time</option>
+                <option value="late" selected>Paid, but late or short</option>
+                <option value="stuck">Withdrawal stuck or disputed</option>
+                <option value="never">Never paid anything</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="sAdload">Ad minutes per hour <span>in the app</span></label>
+            <div class="range-row">
+              <input id="sAdload" type="range" min="0" max="20" step="1" value="6" />
+              <output id="sAdloadOut" for="sAdload">6 min</output>
+            </div>
+          </div>
+
+          <button class="btn" type="submit">Score this app</button>
+          <p class="form-status" id="scanStatus" role="status"></p>
+        </form>
+
+        <div class="scan-result" id="scanResult" aria-live="polite">
+          <div class="scan-placeholder" id="scanPlaceholder">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M16 3.2 27 7.2v8.6c0 7.2-5 11.4-11 13.2-6-1.8-11-6-11-13.2V7.2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+              <path d="M10.4 16h11.2" stroke="currentColor" stroke-width="1.7" />
+              <circle cx="16" cy="16" r="3.1" fill="currentColor" />
+            </svg>
+            <p><b>Nothing scanned yet.</b></p>
+            <p>Enter the pay the ad promised, what actually landed, and how the app handles cashouts. You get a score out of 100, the points behind it, and a verdict.</p>
+          </div>
+          <div id="scanBody" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="dossiers" class="section">
+      <div class="section-head">
+        <div>
+          <p class="kicker">02 — Dossiers</p>
+          <h2>Worst first.</h2>
+        </div>
+        <p class="section-note" id="resultCount"></p>
+      </div>
+
+      <div class="chips" role="group" aria-label="Filter by verdict">
+        <button class="chip is-active" data-verdict="all" aria-pressed="true">All apps</button>
+        <button class="chip" data-verdict="avoid" aria-pressed="false"><i class="dot dot-avoid"></i>Avoid</button>
+        <button class="chip" data-verdict="caution" aria-pressed="false"><i class="dot dot-caution"></i>Caution</button>
+        <button class="chip" data-verdict="verified" aria-pressed="false"><i class="dot dot-verified"></i>Verified</button>
+      </div>
+
+      <div class="grid" id="grid"></div>
+      <div class="empty" id="empty" hidden>
+        <p>No dossier matches that yet.</p>
+        <a class="text-link" href="#report">Log a field report and put it on the list →</a>
+      </div>
+    </section>
+
+    <section id="report" class="section">
+      <div class="section-head">
+        <div>
+          <p class="kicker">03 — Field reports</p>
+          <h2>What happened to you?</h2>
+        </div>
+        <p class="section-note">Saved in this browser only, for this demo build.</p>
+      </div>
+
+      <div class="report-grid">
+        <form class="report-form" id="reportForm" autocomplete="off">
+          <div class="field">
+            <label for="rApp">App name</label>
+            <input id="rApp" type="text" maxlength="60" required placeholder="e.g. TapFarm" />
+          </div>
+          <div class="field-pair">
+            <div class="field">
+              <label for="rPromised">Promised</label>
+              <div class="money-input"><span aria-hidden="true">$</span>
+                <input id="rPromised" type="number" min="0" step="0.5" inputmode="decimal" placeholder="500" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="rReceived">Actually received</label>
+              <div class="money-input"><span aria-hidden="true">$</span>
+                <input id="rReceived" type="number" min="0" step="0.5" inputmode="decimal" placeholder="6.40" />
+              </div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="rNote">What happened</label>
+            <textarea id="rNote" rows="4" maxlength="600" placeholder="Withdrawal stuck, rate dropped near the threshold, support gone silent…"></textarea>
+          </div>
+          <button class="btn" type="submit">Log the report</button>
+          <p class="form-status" id="formStatus" role="status"></p>
+        </form>
+
+        <div class="report-list-wrap">
+          <div class="report-list-head">
+            <h3>Your reports</h3>
+            <span id="reportCount" class="count">0</span>
+          </div>
+          <ul class="report-list" id="reportList"></ul>
+          <p class="report-empty" id="reportEmpty">Nothing logged yet. Reports stay on this device and appear here.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section scoring">
+      <div class="section-head">
+        <div>
+          <p class="kicker">04 — Method</p>
+          <h2>How a score is built.</h2>
+        </div>
+        <p class="section-note">The scanner applies these four weights directly. A published dossier adds what users reported on top.</p>
+      </div>
+      <div class="score-grid">
+        <div class="score-item">
+          <span class="weight">40%</span>
+          <h3>Pay vs promise</h3>
+          <p>What an hour actually paid, as a share of the advertised hourly figure. Paid nothing, scored nothing.</p>
+        </div>
+        <div class="score-item">
+          <span class="weight">30%</span>
+          <h3>Payout history</h3>
+          <p>Whether money arrives at all, and whether it arrives on time and in full. "Never paid" is worth zero points, whatever the rate.</p>
+        </div>
+        <div class="score-item">
+          <span class="weight">15%</span>
+          <h3>Cashout threshold</h3>
+          <p>How far the minimum withdrawal sits from a realistic week of earnings at the rate you reported. A threshold you cannot reach is a wall.</p>
+        </div>
+        <div class="score-item">
+          <span class="weight">15%</span>
+          <h3>Ad load</h3>
+          <p>Minutes of forced advertising per hour, weighed against the money that reaches the person watching it.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p><b>Scam Pro-Tecters</b> — no app pays to be listed here, and nobody gets a warning before a dossier goes up.</p>
+    <p class="fine">All 100 dossiers in this build cover real services: they summarise offer terms, public reviews, listings and ad funnels, with sources linked, and are opinion, not legal findings. Dossiers for games without a cashout describe what the listing actually offers; they are not an accusation against the game itself. No MrBeast-branded app is officially endorsed unless announced on his verified channels. If an app promises a weekly figure you could not earn in a month of full-time play, the promise is the advertisement. Never pay a fee, a deposit or a "network charge" to receive money, and never share a seed phrase or bank login.</p>
+  </footer>
+</div>
+
+<div class="drawer" id="drawer" hidden>
+  <div class="scrim" data-close></div>
+  <aside class="sheet" role="dialog" aria-modal="true" aria-labelledby="dName" tabindex="-1">
+    <div class="sheet-bar">
+      <span class="sheet-label">Dossier</span>
+      <button class="icon-btn" id="closeSheet" data-close aria-label="Close dossier">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body" id="sheetBody"></div>
+  </aside>
+</div>
+
+<script src="data.js"></script>
+<script src="data-extra.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
