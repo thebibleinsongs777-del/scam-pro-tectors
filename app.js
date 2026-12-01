@@ -971,23 +971,6 @@
   $('#exportJson').addEventListener('click', () => exportReports('json'));
   $('#exportCsv').addEventListener('click', () => exportReports('csv'));
 
-  /* ---------------- report checkout ---------------- */
-
-  // Paste the Stripe Payment Link for the $95 report into data-checkout on
-  // #reportCheckout in index.html. While it is empty the button stays an email
-  // request, so the card is never left without a working action.
-  function initCheckout() {
-    const button = $('#reportCheckout');
-    if (!button) return;
-    const link = (button.dataset.checkout || '').trim();
-    if (!/^https:\/\//.test(link)) return;
-    button.href = link;
-    button.textContent = 'Pay $95';
-    button.removeAttribute('rel');
-  }
-
-  initCheckout();
-
   $('#clearReports').addEventListener('click', () => {
     if (!reports.length) return;
     if (!window.confirm(`Delete all ${reports.length} saved field report${reports.length === 1 ? '' : 's'}? This cannot be undone.`)) return;
