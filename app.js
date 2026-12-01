@@ -1,4 +1,4 @@
-/* Scam Pro-Tectors — dossiers, reality math, field reports. */
+/* Scam Pro-Tectors — dossiers, reality math, payout log. */
 (() => {
   'use strict';
 
@@ -218,7 +218,7 @@
           </span>
         </button>
         <div class="card-actions">
-          <button class="card-action" type="button" data-report-card="${esc(app.name)}">Log field report</button>
+          <button class="card-action" type="button" data-report-card="${esc(app.name)}">Log payout</button>
           <button class="card-action" type="button" data-scan-card="${app.id}">Scan similar</button>
         </div>
       </article>
@@ -236,8 +236,8 @@
       ? `No dossiers match “${q}”.`
       : `No ${LABEL[state.verdict] || 'matching'} dossiers.`;
     $('#emptyHint').textContent = q
-      ? 'Try a shorter app name, a category, or a red-flag term. If it is missing from the directory, scan it or log a field report below.'
-      : 'Try another status or reset the filters. If the app is missing from the directory, scan it or log a field report below.';
+      ? 'Try a shorter app name, a category, or a red-flag term. If it is missing from the directory, scan it or log a payout below.'
+      : 'Try another status or reset the filters. If the app is missing from the directory, scan it or log a payout below.';
 
     const pieces = [`${list.length} of ${APPS.length} dossiers`];
     if (q) pieces.push(`matching “${q}”`);
@@ -359,7 +359,7 @@
       </div>
 
       <div class="dossier-action-row">
-        <button class="btn btn-ghost" type="button" data-report="${esc(app.name)}">Log field report →</button>
+        <button class="btn btn-ghost" type="button" data-report="${esc(app.name)}">Log payout →</button>
         <button class="btn btn-ghost" type="button" data-scan-id="${app.id}">Scan similar →</button>
       </div>
       <p class="checked">Sources checked ${esc(app.checked)}${evidenceDateLabel(app)} · ${esc(app.reportsLabel || `${int(app.reports)} field reports`)}</p>
@@ -391,7 +391,7 @@
     if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
   }
 
-  /* ---------------- field reports ---------------- */
+  /* ---------------- payout log ---------------- */
 
   const STORE = 'spt.reports.v1';
   let reports = [];
@@ -449,8 +449,8 @@
   function resetReportForm() {
     editingId = null;
     $('#reportForm').reset();
-    $('#reportFormTitle').textContent = 'Log a field report';
-    $('#reportSubmit').textContent = 'Log the report';
+    $('#reportFormTitle').textContent = 'Log a payout';
+    $('#reportSubmit').textContent = 'Log the payout';
     $('#cancelEdit').hidden = true;
   }
 
@@ -550,6 +550,9 @@
     const offerwall = mode === 'offerwall';
     $('#sAdvertisedUnit').textContent = offerwall ? 'total offer' : 'per hour';
     $('#sAdvertised').placeholder = offerwall ? 'e.g. 1225' : 'e.g. 15';
+    $('#sAdvertisedHint').textContent = offerwall
+      ? 'Use the full headline offer value, not a per-hour figure — “up to $1,225” is 1225 — with the total hours you would spend to reach it.'
+      : 'Use the per-hour figure. Converting a headline: “up to $500 a week” ÷ the hours you would need to play it = the hourly claim.';
     $('#sPaid').placeholder = offerwall ? 'e.g. 0' : 'e.g. 12';
         $('#scanModeHint').textContent = offerwall
       ? 'For milestone, offerwall or wager apps: enter the full advertised offer value and the total hours you expect to spend. Count only withdrawable cash, not bonus or wager credits. Tick “No cashout route” if nothing can be withdrawn.'
@@ -1011,18 +1014,53 @@
     $('#formStatus').textContent = '';
   });
 
+  function emailReports() {
+    if (!reports.length) return;
+    const lines = [];
+    let size = 0;
+
+    for (const [index, report] of reports.entries()) {
+      const bits = [
+        `App: ${report.app}`,
+        `Promised: ${report.promised === null ? 'not stated' : money(report.promised)}`,
+        `Received: ${report.received === null ? 'not stated' : money(report.received)}`,
+      ];
+      if (report.note) bits.push(`Note: ${String(report.note).replace(/\s+/g, ' ').slice(0, 140)}`);
+      if (report.dateLabel) bits.push(`Logged: ${report.dateLabel}`);
+
+      const line = bits.join(' · ');
+      if (size + line.length > 1100) {
+        lines.push(`…and ${reports.length - index} more — attach the CSV for the full log.`);
+        break;
+      }
+      lines.push(line);
+      size += line.length + 2;
+    }
+
+    const subject = `Payout log — ${reports.length} report${reports.length === 1 ? '' : 's'}`;
+    const body = `Payout log from Scam Pro-Tectors\n\n${lines.join('\n\n')}\n\nSent from the local log in my browser.`;
+    window.location.href = `mailto:Myersx3Builders@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+    const status = $('#emailStatus');
+    if (status) {
+      status.textContent = 'Opening a draft in your mail app. If nothing opened, use Export CSV and email it to Myersx3Builders@gmail.com.';
+      window.setTimeout(() => { if (status.textContent) status.textContent = ''; }, 9000);
+    }
+  }
+
+  $('#emailReports').addEventListener('click', emailReports);
   $('#exportJson').addEventListener('click', () => exportReports('json'));
   $('#exportCsv').addEventListener('click', () => exportReports('csv'));
 
   $('#clearReports').addEventListener('click', () => {
     if (!reports.length) return;
-    if (!window.confirm(`Delete all ${reports.length} saved field report${reports.length === 1 ? '' : 's'}? This cannot be undone.`)) return;
+    if (!window.confirm(`Delete all ${reports.length} saved payout ${reports.length === 1 ? 'entry' : 'entries'}? This cannot be undone.`)) return;
     reports = [];
     saveReports();
     resetReportForm();
     renderReports();
     const status = $('#formStatus');
-    status.textContent = 'All local field reports cleared.';
+    status.textContent = 'All local payout entries cleared.';
     window.setTimeout(() => { if (status.textContent) status.textContent = ''; }, 4000);
   });
 })();
