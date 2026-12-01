@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Scam Pro-Tecters — what money-making apps actually pay</title>
 <meta name="description" content="Independent dossiers on money-making apps: what they advertise, what they actually pay, and how much of your hour goes to ads." />
+<meta name="theme-color" content="#0a0b0d" />
+<meta name="author" content="Scam Pro-Tecters" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Scam Pro-Tecters" />
+<meta property="og:title" content="Scam Pro-Tecters — what money-making apps actually pay" />
+<meta property="og:description" content="Independent dossiers on money-making apps: what they advertise, what they actually pay, and how much of your hour goes to ads." />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="Scam Pro-Tecters — what money-making apps actually pay" />
+<meta name="twitter:description" content="Independent dossiers on money-making apps: what they advertise, what they actually pay, and how much of your hour goes to ads." />
+<link rel="icon" href="favicon.svg" type="image/svg+xml" />
 <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -22,6 +32,8 @@
       <a href="#scan">Scan an app</a>
       <a href="#dossiers">Dossiers</a>
       <a href="#report">Report an app</a>
+      <a href="#method">Method</a>
+      <a href="#contact">Contact</a>
     </nav>
   </header>
 
@@ -52,20 +64,42 @@
           <p class="kicker">01 — Scan any app</p>
           <h2>Put a number on it.</h2>
         </div>
-        <p class="section-note">Scored in this page from your inputs, using the four published weights. Nothing is uploaded.</p>
+        <p class="section-note">Scored in this page from your inputs, using the four published weights. Nothing is uploaded or pre-scored.</p>
       </div>
 
       <div class="scanner">
         <form class="scan-form" id="scanForm" autocomplete="off" novalidate>
+          <div class="form-top">
+            <div>
+              <span class="form-kicker">Inputs</span>
+              <p class="form-note">Grey numbers are examples, not a result. Nothing is scored until you press <b>Score this app</b> or load a preset.</p>
+            </div>
+          </div>
+          <p class="sample-badge" id="sampleBadge" hidden>Preset loaded — edit any field to test your own numbers.</p>
+
+          <div class="preset-row" role="group" aria-label="Quick test presets">
+            <span class="preset-label">Try a preset</span>
+            <button class="preset-btn" type="button" data-preset="offerwall">High-ad offerwall</button>
+            <button class="preset-btn" type="button" data-preset="survey">Low-payout survey</button>
+            <button class="preset-btn" type="button" data-preset="steady">Steady payer</button>
+            <button class="preset-btn" type="button" data-preset="nocashout">No-cashout game</button>
+          </div>
+
+          <div class="scan-mode" role="group" aria-label="Payout model">
+            <button class="mode-btn is-active" type="button" data-scan-mode="hourly" aria-pressed="true">Hourly / session</button>
+            <button class="mode-btn" type="button" data-scan-mode="offerwall" aria-pressed="false">Milestone / offerwall</button>
+          </div>
+          <p class="mode-hint" id="scanModeHint">For apps that quote an hourly rate. Enter the rate the ad promised per hour, what actually landed in total, and the hours you spent. Use “No cashout” or “wager” below for milestone, session or deposit-based apps.</p>
+
           <div class="field">
             <label for="sName">App name <span>optional</span></label>
-            <input id="sName" type="text" maxlength="60" placeholder="The app you are checking" />
+            <input id="sName" type="text" maxlength="60" placeholder="e.g. TapFarm" />
           </div>
 
           <div class="field">
-            <label for="sAdvertised">Advertised pay <span>per hour</span></label>
+            <label for="sAdvertised">Advertised pay <span id="sAdvertisedUnit">per hour</span></label>
             <div class="money-input"><span aria-hidden="true">$</span>
-              <input id="sAdvertised" type="number" min="0" step="0.5" inputmode="decimal" placeholder="15" required />
+              <input id="sAdvertised" type="number" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 15" required />
             </div>
           </div>
 
@@ -73,12 +107,12 @@
             <div class="field">
               <label for="sPaid">Actually paid</label>
               <div class="money-input"><span aria-hidden="true">$</span>
-                <input id="sPaid" type="number" min="0" step="0.5" inputmode="decimal" placeholder="12" />
+                <input id="sPaid" type="number" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 12" />
               </div>
             </div>
             <div class="field">
               <label for="sHours">Hours spent</label>
-              <input id="sHours" type="number" min="1" step="1" inputmode="numeric" placeholder="10" />
+              <input id="sHours" type="number" min="1" step="1" inputmode="numeric" placeholder="e.g. 10" />
             </div>
           </div>
 
@@ -86,41 +120,49 @@
             <div class="field">
               <label for="sThreshold">Cashout threshold</label>
               <div class="money-input"><span aria-hidden="true">$</span>
-                <input id="sThreshold" type="number" min="0" step="0.5" inputmode="decimal" placeholder="50" />
+                <input id="sThreshold" type="number" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 50" />
               </div>
             </div>
             <div class="field">
               <label for="sHistory">Payout history</label>
               <select id="sHistory">
+                <option value="" selected disabled>Choose payout history</option>
                 <option value="ontime">Paid on time, every time</option>
-                <option value="late" selected>Paid, but late or short</option>
+                <option value="late">Paid, but late or short</option>
                 <option value="stuck">Withdrawal stuck or disputed</option>
                 <option value="never">Never paid anything</option>
               </select>
             </div>
           </div>
 
+          <div class="check-row">
+            <label><input id="sNoCashout" type="checkbox" /> No cashout route</label>
+            <label><input id="sWager" type="checkbox" /> Requires deposit or wagering</label>
+          </div>
+
           <div class="field">
             <label for="sAdload">Ad minutes per hour <span>in the app</span></label>
             <div class="range-row">
-              <input id="sAdload" type="range" min="0" max="20" step="1" value="6" />
-              <output id="sAdloadOut" for="sAdload">6 min</output>
+              <input id="sAdload" type="range" min="0" max="20" step="1" value="0" />
+              <output id="sAdloadOut" for="sAdload">0 min</output>
             </div>
+            <p class="field-hint">Set the minutes of ads you actually see per hour — 0 if none. Ad-heavy games often sit around 6–14.</p>
           </div>
 
           <button class="btn" type="submit">Score this app</button>
           <p class="form-status" id="scanStatus" role="status"></p>
         </form>
 
-        <div class="scan-result" id="scanResult" aria-live="polite">
+        <div class="scan-result" id="scanResult" data-state="empty" aria-live="polite">
           <div class="scan-placeholder" id="scanPlaceholder">
+            <span class="empty-tag">Ready to scan</span>
             <svg viewBox="0 0 32 32" aria-hidden="true">
               <path d="M16 3.2 27 7.2v8.6c0 7.2-5 11.4-11 13.2-6-1.8-11-6-11-13.2V7.2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
               <path d="M10.4 16h11.2" stroke="currentColor" stroke-width="1.7" />
               <circle cx="16" cy="16" r="3.1" fill="currentColor" />
             </svg>
-            <p><b>Nothing scanned yet.</b></p>
-            <p>Enter the pay the ad promised, what actually landed, and how the app handles cashouts. You get a score out of 100, the points behind it, and a verdict.</p>
+            <p><b>Ready to scan.</b></p>
+            <p>Enter the advertised figure, what actually landed, and the hours spent — or pick a preset to see how the four weights move.</p>
           </div>
           <div id="scanBody" hidden></div>
         </div>
@@ -133,20 +175,41 @@
           <p class="kicker">02 — Dossiers</p>
           <h2>Worst first.</h2>
         </div>
-        <p class="section-note" id="resultCount"></p>
+        <p class="section-note" id="dossierIntro">Every entry is a sourced opinion, not a legal finding.</p>
       </div>
 
-      <div class="chips" role="group" aria-label="Filter by verdict">
-        <button class="chip is-active" data-verdict="all" aria-pressed="true">All apps</button>
-        <button class="chip" data-verdict="avoid" aria-pressed="false"><i class="dot dot-avoid"></i>Avoid</button>
-        <button class="chip" data-verdict="caution" aria-pressed="false"><i class="dot dot-caution"></i>Caution</button>
-        <button class="chip" data-verdict="verified" aria-pressed="false"><i class="dot dot-verified"></i>Verified</button>
+      <div class="filter-bar">
+        <div class="chips" role="group" aria-label="Filter by verdict">
+          <button class="chip is-active" data-verdict="all" aria-pressed="true">All apps <span class="chip-count">100</span></button>
+          <button class="chip" data-verdict="fake" aria-pressed="false"><i class="dot dot-fake"></i>Fake <span class="chip-count">0</span></button>
+          <button class="chip" data-verdict="avoid" aria-pressed="false"><i class="dot dot-avoid"></i>Avoid <span class="chip-count">0</span></button>
+          <button class="chip" data-verdict="caution" aria-pressed="false"><i class="dot dot-caution"></i>Caution <span class="chip-count">0</span></button>
+          <button class="chip" data-verdict="verified" aria-pressed="false"><i class="dot dot-verified"></i>Verified <span class="chip-count">0</span></button>
+        </div>
+        <label class="sort-field" for="sort">
+          <span>Sort</span>
+          <select id="sort">
+            <option value="trust-asc">Trust: lowest first</option>
+            <option value="trust-desc">Trust: highest first</option>
+            <option value="ad-asc">Ad load: lowest first</option>
+            <option value="ad-desc">Ad load: highest first</option>
+            <option value="threshold-asc">Cashout minimum: lowest first</option>
+            <option value="threshold-desc">Cashout minimum: highest first</option>
+            <option value="name-asc">Name: A–Z</option>
+          </select>
+        </label>
       </div>
+      <p class="filter-count" id="resultCount" role="status" aria-live="polite"></p>
 
       <div class="grid" id="grid"></div>
       <div class="empty" id="empty" hidden>
-        <p>No dossier matches that yet.</p>
-        <a class="text-link" href="#report">Log a field report and put it on the list →</a>
+        <p class="empty-title" id="emptyTitle">No matching dossiers.</p>
+        <p class="empty-hint" id="emptyHint">Try a shorter search, another status, or reset everything.</p>
+        <div class="empty-actions">
+          <button class="btn btn-ghost btn-small" type="button" id="clearFilters">Reset filters &amp; search</button>
+          <a class="btn btn-ghost btn-small" href="#scan">Scan an app</a>
+          <a class="text-link" href="#report">Log a field report →</a>
+        </div>
       </div>
     </section>
 
@@ -156,11 +219,25 @@
           <p class="kicker">03 — Field reports</p>
           <h2>What happened to you?</h2>
         </div>
-        <p class="section-note">Saved in this browser only, for this demo build.</p>
+        <p class="section-note">Saved in this browser only. Clearing browser data removes them; they do not sync across devices.</p>
+      </div>
+
+      <div class="local-bar" role="status" aria-live="polite">
+        <span class="local-dot" aria-hidden="true"></span>
+        <b id="reportSummary">0 reports saved locally</b>
+        <span>Local demo only — never uploaded or merged into dossier scores.</span>
       </div>
 
       <div class="report-grid">
         <form class="report-form" id="reportForm" autocomplete="off">
+          <div class="report-form-head">
+            <div>
+              <span class="form-kicker">New report</span>
+              <h3 id="reportFormTitle">Log a field report</h3>
+            </div>
+            <button class="link-btn" type="button" id="cancelEdit" hidden>Cancel edit</button>
+          </div>
+          <p class="local-note form-local-note">Browser-only demo build: this entry is saved on this device, not sent to a server.</p>
           <div class="field">
             <label for="rApp">App name</label>
             <input id="rApp" type="text" maxlength="60" required placeholder="e.g. TapFarm" />
@@ -169,13 +246,13 @@
             <div class="field">
               <label for="rPromised">Promised</label>
               <div class="money-input"><span aria-hidden="true">$</span>
-                <input id="rPromised" type="number" min="0" step="0.5" inputmode="decimal" placeholder="500" />
+                <input id="rPromised" type="number" min="0" step="0.01" inputmode="decimal" placeholder="500" />
               </div>
             </div>
             <div class="field">
               <label for="rReceived">Actually received</label>
               <div class="money-input"><span aria-hidden="true">$</span>
-                <input id="rReceived" type="number" min="0" step="0.5" inputmode="decimal" placeholder="6.40" />
+                <input id="rReceived" type="number" min="0" step="0.01" inputmode="decimal" placeholder="6.40" />
               </div>
             </div>
           </div>
@@ -183,22 +260,28 @@
             <label for="rNote">What happened</label>
             <textarea id="rNote" rows="4" maxlength="600" placeholder="Withdrawal stuck, rate dropped near the threshold, support gone silent…"></textarea>
           </div>
-          <button class="btn" type="submit">Log the report</button>
+          <button class="btn" type="submit" id="reportSubmit">Log the report</button>
           <p class="form-status" id="formStatus" role="status"></p>
         </form>
 
         <div class="report-list-wrap">
           <div class="report-list-head">
             <h3>Your reports</h3>
-            <span id="reportCount" class="count">0</span>
+            <span class="count"><b id="reportCount">0</b> saved locally</span>
           </div>
+          <div class="report-tools" id="reportTools" hidden>
+            <button class="tool-btn" type="button" id="exportJson">Export JSON</button>
+            <button class="tool-btn" type="button" id="exportCsv">Export CSV</button>
+            <button class="tool-btn tool-danger" type="button" id="clearReports">Clear all</button>
+          </div>
+          <p class="local-note">Browser-only: these entries stay on this device, will not follow you to another browser, and are removed if you clear site data.</p>
           <ul class="report-list" id="reportList"></ul>
           <p class="report-empty" id="reportEmpty">Nothing logged yet. Reports stay on this device and appear here.</p>
         </div>
       </div>
     </section>
 
-    <section class="section scoring">
+    <section class="section scoring" id="method">
       <div class="section-head">
         <div>
           <p class="kicker">04 — Method</p>
@@ -231,9 +314,31 @@
     </section>
   </main>
 
-  <footer class="foot">
-    <p><b>Scam Pro-Tecters</b> — no app pays to be listed here, and nobody gets a warning before a dossier goes up.</p>
-    <p class="fine">All 100 dossiers in this build cover real services: they summarise offer terms, public reviews, listings and ad funnels, with sources linked, and are opinion, not legal findings. Dossiers for games without a cashout describe what the listing actually offers; they are not an accusation against the game itself. No MrBeast-branded app is officially endorsed unless announced on his verified channels. If an app promises a weekly figure you could not earn in a month of full-time play, the promise is the advertisement. Never pay a fee, a deposit or a "network charge" to receive money, and never share a seed phrase or bank login.</p>
+  <footer class="foot" id="contact">
+    <div class="foot-main">
+      <div class="foot-brand">
+        <p><b>Scam Pro-Tecters</b> — independent payout tracking for money-making apps. No app pays to be listed, no score is for sale, and nobody gets a warning before a dossier goes up.</p>
+        <p class="foot-contact">Corrections, tips or a dossier request: <a href="mailto:Myersx3Builders@gmail.com?subject=Scam%20Pro-Tecters%20contact">Myersx3Builders@gmail.com</a></p>
+      </div>
+      <nav class="foot-nav" aria-label="Footer">
+        <a href="#scan">Scanner</a>
+        <a href="#dossiers">Dossiers</a>
+        <a href="#report">Field reports</a>
+        <a href="#method">Method</a>
+        <a href="#top">Back to top ↑</a>
+      </nav>
+    </div>
+
+    <div class="foot-notes">
+      <p><b>Privacy.</b> This build sets no cookies and runs no analytics. Field reports are stored in your browser’s local storage and are never uploaded; exporting creates a file on your device. Clear them with the button in Field reports or by clearing site data.</p>
+      <p><b>Corrections.</b> Spotted an outdated term, wrong payout or a missing app? Email the app name, the claim and a public source. Dossiers are dated when checked, and local field reports stay separate from dossier scores until reviewed and merged.</p>
+      <p class="fine foot-disclaimer">All 100 dossiers in this build cover apps, offer pages and ad funnels — including fake apps and no-payout games. They summarise offer terms, public reviews and listings, with sources linked, and are opinion, not legal, financial or investment advice. We are not affiliated with any app, platform or brand named here. Dossiers for games without a cashout describe what the listing actually offers; they are not an accusation against the game itself. No MrBeast-branded app is officially endorsed unless announced on his verified channels. If an app promises a weekly figure you could not earn in a month of full-time play, the promise is the advertisement. Terms can change after the checked date, so verify them in the app before spending time or money. Never pay a fee, a deposit or a “network charge” to receive money, and never share a seed phrase or bank login.</p>
+    </div>
+
+    <div class="foot-bottom">
+      <span>© 2026 Scam Pro-Tecters. All rights reserved.</span>
+      <span>Last updated Dec 1, 2026 · No paid placements</span>
+    </div>
   </footer>
 </div>
 

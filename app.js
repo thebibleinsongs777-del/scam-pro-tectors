@@ -3,9 +3,18 @@
   'use strict';
 
   const APPS = Array.isArray(window.SPT_APPS) ? window.SPT_APPS : [];
-  const LABEL = { avoid: 'Avoid', caution: 'Caution', verified: 'Verified' };
-  const displayVerdict = (app) => (app.real ? app.verdict : 'sample');
-  const displayLabel = (app) => (app.real ? LABEL[app.verdict] : 'Sample');
+  const LABEL = { avoid: 'Avoid', caution: 'Caution', verified: 'Verified', fake: 'Fake' };
+  const displayVerdict = (app) => (app.fake ? 'fake' : app.real ? app.verdict : 'sample');
+  const displayLabel = (app) => (app.fake ? 'Fake' : app.real ? LABEL[app.verdict] : 'Sample');
+  const evidenceDateLabel = (app) => {
+    const years = (app.evidence || [])
+      .flatMap((item) => String(item.date || '').match(/\b(?:19|20)\d{2}\b/g) || [])
+      .map(Number);
+    if (!years.length) return '';
+    const first = Math.min(...years);
+    const last = Math.max(...years);
+    return first === last ? ` · dated ${first}` : ` · dated ${first}–${last}`;
+  };
   const $ = (sel) => document.querySelector(sel);
 
   const esc = (value) => String(value).replace(/[&<>"']/g, (ch) => (
@@ -23,20 +32,84 @@
   /* ---------------- stats ---------------- */
 
   function renderStats() {
-    const count = (verdict) => APPS.filter((app) => app.verdict === verdict).length;
+    const count = (verdict) => APPS.filter((app) => displayVerdict(app) === verdict).length;
     $('#dossierCount').textContent = String(APPS.length);
 
     $('#stats').innerHTML = `
-      <div><dt>Real services tracked</dt><dd>${APPS.length}</dd></div>
+      <div><dt>Listings tracked</dt><dd>${APPS.length}</dd></div>
       <div><dt>Verified</dt><dd>${count('verified')}</dd></div>
       <div><dt>Caution</dt><dd>${count('caution')}</dd></div>
       <div><dt>Avoid</dt><dd>${count('avoid')}</dd></div>
+      <div><dt>Fake</dt><dd>${count('fake')}</dd></div>
     `;
+
+    document.querySelectorAll('.chip').forEach((chip) => {
+      const verdict = chip.dataset.verdict;
+      const value = verdict === 'all' ? APPS.length : count(verdict);
+      const target = chip.querySelector('.chip-count');
+      if (target) target.textContent = String(value);
+    });
   }
 
   /* ---------------- grid ---------------- */
 
-  const state = { query: '', verdict: 'all' };
+  const state = { query: '', verdict: 'all', sort: 'trust-asc' };
+
+  const SORT_LABELS = {
+    'trust-asc': 'Trust: lowest first',
+    'trust-desc': 'Trust: highest first',
+    'ad-asc': 'Ad load: lowest first',
+    'ad-desc': 'Ad load: highest first',
+    'threshold-asc': 'Cashout minimum: lowest first',
+    'threshold-desc': 'Cashout minimum: highest first',
+    'name-asc': 'Name: A–Z',
+  };
+
+  function thresholdValue(app) {
+    const text = String(app.threshold || '').trim();
+    if (!text || /not published|unknown|—/i.test(text)) return null;
+    if (/^(none|no cashout|no fixed|no minimum)/i.test(text)) return 0;
+        const match = text.replace(/,/g, '').match(/[$£€]\s*(\d+(?:\.\d+)?)/);
+    return match ? Number(match[1]) : null;
+  }
+
+    function adLoadValue(app) {
+    if (typeof app.adLoad === 'number') return app.adLoad;
+    const match = String(app.adLoadLabel || '').replace(/,/g, '').match(/(\d+(?:\.\d+)?)\s*min/i);
+    return match ? Number(match[1]) : null;
+  }
+
+  function byName(a, b) {
+    return a.name.localeCompare(b.name, 'en', { sensitivity: 'base' });
+  }
+
+  function compareThreshold(a, b, direction) {
+    const av = thresholdValue(a);
+    const bv = thresholdValue(b);
+    if (av === null && bv === null) return byName(a, b);
+    if (av === null) return 1;
+    if (bv === null) return -1;
+    return (av - bv) * direction || byName(a, b);
+  }
+
+  function compareAdLoad(a, b, direction) {
+    const av = adLoadValue(a);
+    const bv = adLoadValue(b);
+    if (av === null && bv === null) return byName(a, b);
+    if (av === null) return 1;
+    if (bv === null) return -1;
+    return (av - bv) * direction || byName(a, b);
+  }
+
+  const SORTS = {
+    'trust-asc': (a, b) => (a.score - b.score) || byName(a, b),
+    'trust-desc': (a, b) => (b.score - a.score) || byName(a, b),
+    'ad-asc': (a, b) => compareAdLoad(a, b, 1),
+    'ad-desc': (a, b) => compareAdLoad(a, b, -1),
+    'threshold-asc': (a, b) => compareThreshold(a, b, 1),
+    'threshold-desc': (a, b) => compareThreshold(a, b, -1),
+    'name-asc': byName,
+  };
 
   function matches(app) {
     if (state.verdict !== 'all' && displayVerdict(app) !== state.verdict) return false;
@@ -53,6 +126,12 @@
     return haystack.includes(q.toLowerCase()) || squash(haystack).includes(squash(q));
   }
 
+  function findDossier(name) {
+    const key = String(name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (!key) return null;
+    return APPS.find((app) => app.name.toLowerCase().replace(/[^a-z0-9]/g, '') === key) || null;
+  }
+
   function cardHTML(app) {
     const initials = app.name.replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase();
     const dv = displayVerdict(app);
@@ -63,49 +142,65 @@
         : `<b class="num tone">${money(app.effectiveHourly)}<small>/hr</small></b>`;
 
     return `
-      <button class="card" type="button" data-verdict="${dv}" data-id="${app.id}"
-        aria-label="Open dossier for ${esc(app.name)}, verdict ${displayLabel(app)}, trust ${app.score} out of 100">
-        <span class="card-top">
-          <span class="tile" aria-hidden="true">${initials}</span>
-          <span class="card-id">
-            <span class="card-name">${esc(app.name)}</span>
-            <span class="card-cat">${esc(app.category)}</span>
+      <article class="card" data-verdict="${dv}" data-id="${app.id}">
+        <button class="card-main" type="button" data-id="${app.id}"
+          aria-label="Open dossier for ${esc(app.name)}, verdict ${displayLabel(app)}, trust ${app.score} out of 100">
+          <span class="card-top">
+            <span class="tile" aria-hidden="true">${initials}</span>
+            <span class="card-id">
+              <span class="card-name">${esc(app.name)}</span>
+              <span class="card-cat">${esc(app.category)}</span>
+            </span>
+            <span class="card-status">
+              <span class="card-score" aria-hidden="true">${app.score}<small>/100</small></span>
+              <span class="pill pill-${dv}">${displayLabel(app)}</span>
+            </span>
           </span>
-          <span class="pill pill-${dv}">${displayLabel(app)}</span>
-        </span>
-        <span class="cmp">
-          <span class="cmp-cell"><span>Advertised</span>${app.promiseLabel
-            ? `<b class="num num-text">${esc(app.promiseLabel)}</b>`
-            : `<b class="num">${compact(app.promisedWeekly)}<small>${app.promiseUnit || '/wk'}</small></b>`}</span>
-          <span class="cmp-cell"><span>${app.estimate ? 'Realistic rate' : 'Actually paid'}</span>${paid}</span>
-        </span>
-        <span class="mini">
-          ${app.real ? '<span class="real-mark">Real service</span>' : ''}
-          <span>${esc(app.adLoadLabel || `${app.adLoad} min ads/hr`)}</span>
-          ${app.threshold ? `<span>${esc(app.thresholdShort || `${app.threshold} to cash out`)}</span>` : ''}
-          <span>${esc(app.reportsLabel || app.reports + ' reports')}</span>
-        </span>
-        <span class="meter" aria-hidden="true"><i style="width:${app.score}%"></i></span>
-        <span class="card-foot">
-          <span>Trust ${app.score}/100</span>
-          ${app.platform ? `<span class="card-platform">${esc(app.platformShort || app.platform)}</span>` : ''}
-          <span class="open">Open dossier <span aria-hidden="true">→</span></span>
-        </span>
-      </button>
+          <span class="cmp">
+            <span class="cmp-cell"><span>Advertised</span>${app.promiseLabel
+              ? `<b class="num num-text">${esc(app.promiseLabel)}</b>`
+              : `<b class="num">${compact(app.promisedWeekly)}<small>${app.promiseUnit || '/wk'}</small></b>`}</span>
+            <span class="cmp-cell"><span>${app.estimate ? 'Realistic rate' : 'Actually paid'}</span>${paid}</span>
+          </span>
+          <span class="mini">
+            ${app.fake ? '<span class="fake-mark">Fake app</span>' : app.real ? '<span class="real-mark">Real service</span>' : ''}
+            <span>${esc(app.adLoadLabel || `${app.adLoad} min ads/hr`)}</span>
+            ${app.threshold ? `<span>${esc(app.thresholdShort || `${app.threshold} to cash out`)}</span>` : ''}
+            <span>${esc(app.reportsLabel || app.reports + ' reports')}</span>
+          </span>
+          <span class="meter" aria-hidden="true"><i style="width:${app.score}%"></i></span>
+          <span class="card-foot">
+            ${app.platform ? `<span class="card-platform">${esc(app.platformShort || app.platform)}</span>` : '<span>Public sources</span>'}
+            <span class="open">Open dossier <span aria-hidden="true">→</span></span>
+          </span>
+        </button>
+        <div class="card-actions">
+          <button class="card-action" type="button" data-report-card="${esc(app.name)}">Log field report</button>
+          <button class="card-action" type="button" data-scan-card="${app.id}">Scan similar</button>
+        </div>
+      </article>
     `;
   }
 
   function renderGrid() {
-    const list = APPS.filter(matches).sort((a, b) => a.score - b.score);
+    const list = APPS.filter(matches);
+    list.sort(SORTS[state.sort] || SORTS['trust-asc']);
     $('#grid').innerHTML = list.map(cardHTML).join('');
     $('#empty').hidden = list.length > 0;
 
-    const count = $('#resultCount');
-    if (state.query.trim() || state.verdict !== 'all') {
-      count.textContent = `${list.length} of ${APPS.length} dossiers shown`;
-    } else {
-      count.textContent = `${APPS.length} dossiers · sorted by trust, lowest first`;
-    }
+    const q = state.query.trim();
+    $('#emptyTitle').textContent = q
+      ? `No dossiers match “${q}”.`
+      : `No ${LABEL[state.verdict] || 'matching'} dossiers.`;
+    $('#emptyHint').textContent = q
+      ? 'Try a shorter app name, a category, or a red-flag term. If it is missing from the directory, scan it or log a field report below.'
+      : 'Try another status or reset the filters. If the app is missing from the directory, scan it or log a field report below.';
+
+    const pieces = [`${list.length} of ${APPS.length} dossiers`];
+    if (q) pieces.push(`matching “${q}”`);
+    if (state.verdict !== 'all') pieces.push(LABEL[state.verdict]);
+    pieces.push(SORT_LABELS[state.sort] || SORT_LABELS['trust-asc']);
+    $('#resultCount').textContent = pieces.join(' · ');
   }
 
   /* ---------------- dossier drawer ---------------- */
@@ -159,7 +254,7 @@
         </figure>`).join('');
 
     const sources = app.sources && app.sources.length ? `
-      <h3 class="sheet-h">Sources</h3>
+      <h3 class="sheet-h">Sources <span class="h-count">${app.sources.length} links</span></h3>
       <ul class="sources">
         ${app.sources.map((item) => `<li><a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">${esc(item.label)} <span aria-hidden="true">↗</span></a></li>`).join('')}
       </ul>
@@ -170,7 +265,8 @@
         <span class="pill pill-${dv}">${displayLabel(app)}</span>
         <span class="dossier-cat">${esc(app.category)}</span>
         ${app.platform ? `<span class="platform-tag">${esc(app.platform)}</span>` : ''}
-        ${app.real ? '<span class="real-tag">Real service · public sources</span>' : ''}
+        <span class="updated-tag">Sources checked ${esc(app.checked)}${evidenceDateLabel(app)}</span>
+        ${app.fake ? '<span class="real-tag fake-tag">Fake listing · not a real service</span>' : app.real ? '<span class="real-tag">Real service · public sources</span>' : ''}
       </div>
       <h2 class="dossier-name" id="dName">${esc(app.name)}</h2>
       <p class="dossier-tag">${esc(app.promise)}</p>
@@ -219,8 +315,11 @@
         <p>${esc(app.advice)}</p>
       </div>
 
-      <button class="btn btn-ghost" type="button" data-report="${esc(app.name)}">Report your experience with ${esc(app.name)} →</button>
-      <p class="checked">Last checked ${esc(app.checked)} · ${esc(app.reportsLabel || `${int(app.reports)} field reports`)}</p>
+      <div class="dossier-action-row">
+        <button class="btn btn-ghost" type="button" data-report="${esc(app.name)}">Log field report →</button>
+        <button class="btn btn-ghost" type="button" data-scan-id="${app.id}">Scan similar →</button>
+      </div>
+      <p class="checked">Sources checked ${esc(app.checked)}${evidenceDateLabel(app)} · ${esc(app.reportsLabel || `${int(app.reports)} field reports`)}</p>
     `;
   }
 
@@ -269,23 +368,111 @@
     }
   }
 
+  let editingId = null;
+
   function renderReports() {
     $('#reportCount').textContent = String(reports.length);
-    $('#reportList').innerHTML = reports.map((report) => `
+    $('#reportSummary').textContent = `${reports.length} report${reports.length === 1 ? '' : 's'} saved locally`;
+    $('#reportTools').hidden = reports.length === 0;
+    $('#reportList').innerHTML = reports.map((report) => {
+      const match = findDossier(report.app);
+      return `
       <li class="report">
         <div class="report-top">
           <b>${esc(report.app)}</b>
-          <span>${esc(report.dateLabel)}</span>
+          <span>${esc(report.dateLabel || '')}</span>
         </div>
         <p class="report-money">
           Promised ${report.promised === null ? '—' : money(report.promised)}
           · received ${report.received === null ? '—' : money(report.received)}
         </p>
         ${report.note ? `<p class="report-note">${esc(report.note)}</p>` : ''}
-        <button class="remove" type="button" data-remove="${report.id}" aria-label="Delete report for ${esc(report.app)}">Delete</button>
+        <div class="report-links">
+          ${match
+            ? `<button class="report-dossier" type="button" data-dossier="${match.id}">View ${esc(match.name)} dossier →</button>`
+            : '<span class="report-unmatched">No matching dossier</span>'}
+          <span class="report-separate">Local note · not merged into the dossier score</span>
+        </div>
+        <div class="report-actions">
+          <button class="edit" type="button" data-edit="${esc(report.id)}" aria-label="Edit report for ${esc(report.app)}">Edit</button>
+          <button class="remove" type="button" data-remove="${esc(report.id)}" aria-label="Delete report for ${esc(report.app)}">Delete</button>
+        </div>
       </li>
-    `).join('');
+    `;
+    }).join('');
     $('#reportEmpty').hidden = reports.length > 0;
+  }
+
+  function resetReportForm() {
+    editingId = null;
+    $('#reportForm').reset();
+    $('#reportFormTitle').textContent = 'Log a field report';
+    $('#reportSubmit').textContent = 'Log the report';
+    $('#cancelEdit').hidden = true;
+  }
+
+  function startEditReport(id) {
+    const report = reports.find((item) => item.id === id);
+    if (!report) return;
+    editingId = id;
+    $('#rApp').value = report.app;
+    $('#rPromised').value = report.promised === null ? '' : report.promised;
+    $('#rReceived').value = report.received === null ? '' : report.received;
+    $('#rNote').value = report.note || '';
+    $('#reportFormTitle').textContent = 'Edit report';
+    $('#reportSubmit').textContent = 'Update report';
+    $('#cancelEdit').hidden = false;
+    $('#reportForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    $('#rApp').focus({ preventScroll: true });
+  }
+
+  function startReport(appName = '') {
+    resetReportForm();
+    $('#rApp').value = appName;
+    $('#report').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    window.setTimeout(() => $('#rApp').focus({ preventScroll: true }), 300);
+  }
+
+  function downloadReportFile(filename, content, type) {
+    const blob = new Blob([content], { type });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function exportReports(format) {
+    if (!reports.length) return;
+    const stamp = new Date().toISOString().slice(0, 10);
+    if (format === 'json') {
+      downloadReportFile(
+        `spt-field-reports-${stamp}.json`,
+        JSON.stringify({ exportedAt: new Date().toISOString(), reports }, null, 2),
+        'application/json'
+      );
+      return;
+    }
+
+    const cell = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`;
+    const rows = [
+      ['app', 'promised', 'received', 'date', 'note'],
+      ...reports.map((report) => [
+        report.app,
+        report.promised === null ? '' : report.promised,
+        report.received === null ? '' : report.received,
+        report.dateLabel || '',
+        report.note || '',
+      ]),
+    ];
+    downloadReportFile(
+      `spt-field-reports-${stamp}.csv`,
+      rows.map((row) => row.map(cell).join(',')).join('\r\n'),
+      'text/csv'
+    );
   }
 
   function numberOrNull(input) {
@@ -298,44 +485,191 @@
   /* ---------------- app scanner ---------------- */
 
   const HISTORY = {
-    ontime: { points: 30 },
-    late: { points: 20 },
-    stuck: { points: 8 },
-    never: { points: 0 },
+    ontime: { points: 30, label: 'Paid on time, every time' },
+    late: { points: 20, label: 'Paid, but late or short' },
+    stuck: { points: 8, label: 'Withdrawal stuck or disputed' },
+    never: { points: 0, label: 'Never paid anything' },
   };
 
   const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
   let scanned = false;
+  let scanMode = 'hourly';
+  let sampleLoaded = false;
+
+  function setScanMode(mode) {
+    scanMode = mode;
+    document.querySelectorAll('[data-scan-mode]').forEach((button) => {
+      const active = button.dataset.scanMode === mode;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+
+    const offerwall = mode === 'offerwall';
+    $('#sAdvertisedUnit').textContent = offerwall ? 'total offer' : 'per hour';
+    $('#sAdvertised').placeholder = offerwall ? 'e.g. 1225' : 'e.g. 15';
+    $('#sPaid').placeholder = offerwall ? 'e.g. 0' : 'e.g. 12';
+        $('#scanModeHint').textContent = offerwall
+      ? 'For milestone, offerwall or wager apps: enter the full advertised offer value and the total hours you expect to spend. Count only withdrawable cash, not bonus or wager credits. Tick “No cashout route” if nothing can be withdrawn.'
+      : 'For apps that quote an hourly rate. Enter the rate the ad promised per hour, what actually landed in total, and the hours you spent.';
+    if (scanned) renderScan();
+  }
+
+  function setNoCashout(enabled) {
+    $('#sPaid').disabled = enabled;
+    $('#sThreshold').disabled = enabled;
+    if (enabled) {
+      $('#sPaid').value = '0';
+      $('#sThreshold').value = '0';
+    }
+  }
+
+  const PRESETS = {
+    offerwall: {
+      name: 'High-ad offerwall — sample', mode: 'offerwall', advertised: 1225, paid: 140,
+      hours: 40, threshold: 50, history: 'late', adload: 14, wager: true, noCashout: false,
+    },
+    survey: {
+      name: 'Low-payout survey — sample', mode: 'hourly', advertised: 15, paid: 45,
+      hours: 10, threshold: 25, history: 'late', adload: 5, wager: false, noCashout: false,
+    },
+    steady: {
+      name: 'Steady payer — sample', mode: 'hourly', advertised: 12, paid: 110,
+      hours: 10, threshold: 10, history: 'ontime', adload: 2, wager: false, noCashout: false,
+    },
+    nocashout: {
+      name: 'No-cashout game — sample', mode: 'offerwall', advertised: 500, paid: 0,
+      hours: 20, threshold: 0, history: 'never', adload: 8, wager: false, noCashout: true,
+    },
+  };
+
+  function applyPreset(key) {
+    const preset = PRESETS[key];
+    if (!preset) return;
+    scanned = false;
+    setScanMode(preset.mode);
+    $('#sName').value = preset.name;
+    $('#sAdvertised').value = preset.advertised;
+    $('#sPaid').value = preset.paid;
+    $('#sHours').value = preset.hours;
+    $('#sThreshold').value = preset.threshold;
+    $('#sHistory').value = preset.history;
+    $('#sAdload').value = preset.adload;
+    $('#sAdloadOut').textContent = `${preset.adload} min`;
+    $('#sNoCashout').checked = preset.noCashout;
+    $('#sWager').checked = preset.wager;
+    setNoCashout(preset.noCashout);
+    sampleLoaded = true;
+    $('#sampleBadge').hidden = false;
+    scanned = true;
+    renderScan();
+  }
+
+  function resetScan({ focus = true } = {}) {
+    scanned = false;
+    sampleLoaded = false;
+    $('#sampleBadge').hidden = true;
+    $('#scanForm').reset();
+    $('#sNoCashout').checked = false;
+    $('#sWager').checked = false;
+    setNoCashout(false);
+    $('#sAdloadOut').textContent = `${$('#sAdload').value} min`;
+    $('#scanBody').hidden = true;
+    $('#scanBody').innerHTML = '';
+    $('#scanPlaceholder').hidden = false;
+    $('#scanStatus').textContent = '';
+    $('#scanResult').dataset.state = 'empty';
+    delete $('#scanResult').dataset.verdict;
+    setScanMode('hourly');
+    if (focus) $('#sAdvertised').focus();
+  }
+
+  function startSimilarScan(id) {
+    const app = APPS.find((item) => item.id === id);
+    if (!app) return;
+    resetScan({ focus: false });
+    $('#sName').value = app.name;
+    setScanMode(/offer|game|milestone|freecash|swagbucks/i.test(app.category) ? 'offerwall' : 'hourly');
+    $('#scanStatus').textContent = `Scanning ${app.name}: add the advertised figure and what actually landed.`;
+    $('#scan').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    window.setTimeout(() => $('#sAdvertised').focus({ preventScroll: true }), 350);
+  }
+
+  function markEdited() {
+    if (!sampleLoaded) return;
+    sampleLoaded = false;
+    $('#sampleBadge').hidden = true;
+  }
 
   function renderScan() {
     const name = $('#sName').value.trim() || 'This app';
     const advertised = Math.max(0, Number($('#sAdvertised').value) || 0);
-    const paid = Math.max(0, Number($('#sPaid').value) || 0);
     const hours = Math.max(0, Number($('#sHours').value) || 0);
-    const threshold = Math.max(0, Number($('#sThreshold').value) || 0);
     const adload = Math.max(0, Number($('#sAdload').value) || 0);
     const history = $('#sHistory').value;
+    const noCashout = $('#sNoCashout').checked;
+    const wager = $('#sWager').checked;
+    const paid = noCashout ? 0 : Math.max(0, Number($('#sPaid').value) || 0);
+    const threshold = noCashout ? 0 : Math.max(0, Number($('#sThreshold').value) || 0);
 
     if (!advertised || !hours) {
-      $('#scanStatus').textContent = 'Add the advertised hourly pay and the hours you spent, then score it.';
+      $('#scanStatus').textContent = scanMode === 'offerwall'
+        ? 'Add the advertised offer total and the total hours you expect, then score it.'
+        : 'Add the advertised hourly pay and the hours you spent, then score it.';
+      return;
+    }
+    if (!noCashout && !history) {
+      $('#scanStatus').textContent = 'Choose a payout history. That 30% of the score cannot be inferred.';
       return;
     }
     $('#scanStatus').textContent = '';
 
+    const advertisedHourly = scanMode === 'offerwall' ? advertised / hours : advertised;
     const effective = paid / hours;
-    const kept = clamp(effective / advertised, 0, 1);
+    const kept = advertisedHourly > 0 ? clamp(effective / advertisedHourly, 0, 1) : 0;
     const weekly = effective * 10;
-    const weeks = threshold <= 0 ? 0 : (weekly > 0 ? threshold / weekly : Infinity);
+    const weeks = noCashout ? Infinity : threshold <= 0 ? 0 : (weekly > 0 ? threshold / weekly : Infinity);
+    const historyKey = noCashout ? 'never' : history;
+    const historyRow = HISTORY[historyKey];
 
     const rows = [
-      { label: 'Pay vs promise', points: Math.round(kept * 40), max: 40 },
-      { label: 'Payout history', points: HISTORY[history].points, max: 30 },
+      {
+        label: 'Pay vs promise',
+        weight: 40,
+        points: Math.round(kept * 40),
+        max: 40,
+        detail: scanMode === 'offerwall'
+          ? `${Math.round(kept * 100)}% of the advertised offer total.`
+          : `${Math.round(kept * 100)}% of the advertised hourly rate.`,
+      },
+      {
+        label: 'Payout history',
+        weight: 30,
+        points: historyRow.points,
+        max: 30,
+        detail: noCashout ? 'No cashout route: zero points.' : historyRow.label + '.',
+      },
       {
         label: 'Cashout threshold',
+        weight: 15,
         points: Math.round(weeks === 0 ? 15 : 15 * clamp(1 - (weeks - 1) / 11, 0, 1)),
         max: 15,
+        detail: noCashout
+          ? 'No cashout route: zero points.'
+          : threshold <= 0
+            ? 'No threshold entered.'
+            : !Number.isFinite(weeks)
+              ? 'Unreachable at this rate.'
+              : weeks < 1
+                ? 'Reachable inside a week.'
+                : `About ${Math.round(weeks)} week${Math.round(weeks) === 1 ? '' : 's'} at this pace.`,
       },
-      { label: 'Ad load', points: Math.round(15 * clamp(1 - adload / 15, 0, 1)), max: 15 },
+      {
+        label: 'Ad load',
+        weight: 15,
+        points: Math.round(15 * clamp(1 - adload / 15, 0, 1)),
+        max: 15,
+        detail: `${adload} min/hr leaves ${Math.max(0, 60 - adload)} min for the app.`,
+      },
     ];
 
     const total = rows.reduce((sum, row) => sum + row.points, 0);
@@ -347,27 +681,31 @@
     };
 
     const findings = [];
-    if (history === 'never') findings.push(['bad', 'Nothing has ever been paid out. Everything else in the app is decoration.']);
-    if (history === 'stuck') findings.push(['bad', 'A withdrawal that never arrives is a payout failure, not a delay.']);
-    if (history === 'late') findings.push(['warn', 'Payouts arrive late or short, so any rate you see is provisional until the money clears.']);
-    if (history === 'ontime') findings.push(['good', 'Payouts have arrived on time and in full, which is the thing most apps fail at.']);
+    if (noCashout) findings.push(['bad', 'No cashout route: the advertised total is not cash you can withdraw.']);
+    if (!noCashout && history === 'never') findings.push(['bad', 'Nothing has ever been paid out. Everything else in the app is decoration.']);
+    if (!noCashout && history === 'stuck') findings.push(['bad', 'A withdrawal that never arrives is a payout failure, not a delay.']);
+    if (!noCashout && history === 'late') findings.push(['warn', 'Payouts arrive late or short, so any rate you see is provisional until the money clears.']);
+    if (!noCashout && history === 'ontime') findings.push(['good', 'Payouts have arrived on time and in full, which is the thing most apps fail at.']);
+    if (wager) findings.push(['warn', 'Wager-dependent offer: count only withdrawable cash, not bonus credits or deposits returned as playable balance.']);
 
     if (kept < 0.5) {
-      findings.push(['bad', `You kept ${Math.round(kept * 100)}% of the advertised rate. The headline is doing the selling, not the app.`]);
+      findings.push(['bad', `You kept ${Math.round(kept * 100)}% of the advertised ${scanMode === 'offerwall' ? 'offer value' : 'rate'}. The headline is doing the selling, not the app.`]);
     } else if (kept < 0.9) {
-      findings.push(['warn', `The real rate is ${Math.round(kept * 100)}% of the claim: payable, but overstated.`]);
+      findings.push(['warn', `The real return is ${Math.round(kept * 100)}% of the claim: payable, but overstated.`]);
     } else {
-      findings.push(['good', 'The advertised rate roughly holds against what you were paid.']);
+      findings.push(['good', 'The advertised figure roughly holds against what you were paid.']);
     }
 
-    if (!Number.isFinite(weeks)) {
-      findings.push(['bad', `The ${money(threshold, 0)} cashout is unreachable: with nothing paid out, no number of hours gets you there.`]);
-    } else if (weeks > 12) {
-      findings.push(['bad', `The ${money(threshold, 0)} cashout is about ${int(Math.round(weeks))} weeks away at this pace.`]);
-    } else if (weeks > 1) {
-      findings.push(['warn', `Reaching the ${money(threshold, 0)} threshold takes about ${Math.round(weeks)} weeks at this rate.`]);
-    } else if (threshold > 0) {
-      findings.push(['good', `The ${money(threshold, 0)} threshold is reachable inside a week at this rate.`]);
+    if (!noCashout) {
+      if (!Number.isFinite(weeks)) {
+        findings.push(['bad', `The ${money(threshold, 0)} cashout is unreachable: with nothing paid out, no number of hours gets you there.`]);
+      } else if (weeks > 12) {
+        findings.push(['bad', `The ${money(threshold, 0)} cashout is about ${int(Math.round(weeks))} weeks away at this pace.`]);
+      } else if (weeks > 1) {
+        findings.push(['warn', `Reaching the ${money(threshold, 0)} threshold takes about ${Math.round(weeks)} weeks at this rate.`]);
+      } else if (threshold > 0) {
+        findings.push(['good', `The ${money(threshold, 0)} threshold is reachable inside a week at this rate.`]);
+      }
     }
 
     if (adload >= 10) {
@@ -378,20 +716,23 @@
       findings.push(['good', 'Ad load is low, so the app is not obviously farming your attention.']);
     }
 
-    const thresholdLabel = threshold <= 0
-      ? 'None'
-      : !Number.isFinite(weeks)
-        ? 'Never'
-        : weeks < 1 ? '<1 wk' : `${Math.round(weeks)} wk`;
+    const thresholdLabel = noCashout
+      ? 'No cashout'
+      : threshold <= 0
+        ? 'None'
+        : !Number.isFinite(weeks)
+          ? 'Never'
+          : weeks < 1 ? '<1 wk' : `${Math.round(weeks)} wk`;
     const adCost = paid > 0 ? `${int(Math.round((adload * hours) / paid))} min` : '—';
 
     $('#scanPlaceholder').hidden = true;
     $('#scanBody').hidden = false;
+    $('#scanResult').dataset.state = 'scored';
     $('#scanResult').dataset.verdict = verdict;
     $('#scanBody').innerHTML = `
       <div class="sv-top">
         <div>
-          <span class="sv-label">Scan result</span>
+          <span class="sv-label">${sampleLoaded ? 'Preset result' : 'Scan result'} · ${scanMode === 'offerwall' ? 'milestone / offerwall' : 'hourly / session'}</span>
           <h3>${esc(name)}</h3>
         </div>
         <span class="pill pill-${verdict}">${LABEL[verdict]}</span>
@@ -403,25 +744,28 @@
       <div class="breakdown">
         ${rows.map((row) => `
           <div class="brow">
-            <div class="brow-top"><span>${row.label}</span><b>${row.points}<small>/${row.max}</small></b></div>
+            <div class="brow-top"><span>${row.label} <small class="brow-weight">${row.weight}% weight</small></span><b>${row.points}<small>/${row.max}</small></b></div>
             <div class="bar" aria-hidden="true"><i style="width:${(row.points / row.max) * 100}%"></i></div>
+            <p class="brow-note">${esc(row.detail)}</p>
           </div>
         `).join('')}
       </div>
 
       <dl class="scan-facts">
+        <div><dt>Input mode</dt><dd>${scanMode === 'offerwall' ? 'Milestone / offerwall' : 'Hourly / session'}</dd></div>
         <div><dt>Effective hourly</dt><dd>${money(effective)}</dd></div>
         <div><dt>Promise kept</dt><dd>${Math.round(kept * 100)}%</dd></div>
         <div><dt>Threshold</dt><dd>${thresholdLabel}</dd></div>
         <div><dt>Ads per $1 earned</dt><dd>${adCost}</dd></div>
+        ${scanMode === 'offerwall' ? `<div><dt>Advertised total</dt><dd>${money(advertised)}</dd></div>` : ''}
       </dl>
 
       <ul class="findings">
-        ${findings.slice(0, 4).map(([tone, text]) => `<li class="f-${tone}">${esc(text)}</li>`).join('')}
+        ${findings.slice(0, 5).map(([tone, text]) => `<li class="f-${tone}">${esc(text)}</li>`).join('')}
       </ul>
 
       <div class="scan-foot">
-        <span>Scored from your inputs · not a published dossier</span>
+        <span>${sampleLoaded ? 'Preset values — not a published dossier' : 'Scored from your inputs · not a published dossier'}</span>
         <button class="link-btn" type="button" id="scanClear">Clear</button>
       </div>
     `;
@@ -432,15 +776,46 @@
   renderStats();
   renderGrid();
   renderReports();
+  setScanMode('hourly');
 
   $('#grid').addEventListener('click', (event) => {
-    const card = event.target.closest('.card');
+    const reportButton = event.target.closest('[data-report-card]');
+    if (reportButton) {
+      startReport(reportButton.dataset.reportCard);
+      return;
+    }
+    const scanButton = event.target.closest('[data-scan-card]');
+    if (scanButton) {
+      startSimilarScan(scanButton.dataset.scanCard);
+      return;
+    }
+    const card = event.target.closest('.card-main');
     if (card) openDossier(card.dataset.id);
   });
 
   $('#search').addEventListener('input', (event) => {
     state.query = event.target.value;
     renderGrid();
+  });
+
+  $('#sort').addEventListener('change', (event) => {
+    state.sort = event.target.value;
+    renderGrid();
+  });
+
+  $('#clearFilters').addEventListener('click', () => {
+    state.query = '';
+    state.verdict = 'all';
+    state.sort = 'trust-asc';
+    $('#search').value = '';
+    $('#sort').value = 'trust-asc';
+    document.querySelectorAll('.chip').forEach((chip) => {
+      const active = chip.dataset.verdict === 'all';
+      chip.classList.toggle('is-active', active);
+      chip.setAttribute('aria-pressed', String(active));
+    });
+    renderGrid();
+    $('#search').focus();
   });
 
   document.querySelectorAll('.chip').forEach((chip) => {
@@ -458,12 +833,17 @@
   drawer.addEventListener('click', (event) => {
     if (event.target.closest('[data-close]')) closeDossier();
 
+    const scanButton = event.target.closest('[data-scan-id]');
+    if (scanButton) {
+      closeDossier();
+      startSimilarScan(scanButton.dataset.scanId);
+      return;
+    }
+
     const reportButton = event.target.closest('[data-report]');
     if (reportButton) {
       closeDossier();
-      $('#rApp').value = reportButton.dataset.report;
-      $('#report').scrollIntoView({ behavior: 'smooth', block: 'start' });
-      window.setTimeout(() => $('#rApp').focus({ preventScroll: true }), 300);
+      startReport(reportButton.dataset.report);
     }
   });
 
@@ -478,6 +858,17 @@
     }
   });
 
+  document.querySelectorAll('[data-scan-mode]').forEach((button) => {
+    button.addEventListener('click', () => {
+      markEdited();
+      setScanMode(button.dataset.scanMode);
+    });
+  });
+
+  document.querySelectorAll('[data-preset]').forEach((button) => {
+    button.addEventListener('click', () => applyPreset(button.dataset.preset));
+  });
+
   $('#scanForm').addEventListener('submit', (event) => {
     event.preventDefault();
     scanned = true;
@@ -485,25 +876,35 @@
   });
 
   ['#sName', '#sAdvertised', '#sPaid', '#sHours', '#sThreshold', '#sHistory'].forEach((sel) => {
-    $(sel).addEventListener('input', () => { if (scanned) renderScan(); });
+    const field = $(sel);
+    ['input', 'change'].forEach((eventName) => {
+      field.addEventListener(eventName, () => {
+        markEdited();
+        if (scanned) renderScan();
+      });
+    });
   });
 
   $('#sAdload').addEventListener('input', (event) => {
+    markEdited();
     $('#sAdloadOut').textContent = `${event.target.value} min`;
+    if (scanned) renderScan();
+  });
+
+  $('#sNoCashout').addEventListener('change', (event) => {
+    markEdited();
+    setNoCashout(event.target.checked);
+    if (scanned) renderScan();
+  });
+
+  $('#sWager').addEventListener('change', () => {
+    markEdited();
     if (scanned) renderScan();
   });
 
   $('#scanResult').addEventListener('click', (event) => {
     if (event.target.id !== 'scanClear') return;
-    $('#scanForm').reset();
-    $('#sAdloadOut').textContent = `${$('#sAdload').value} min`;
-    scanned = false;
-    $('#scanBody').hidden = true;
-    $('#scanBody').innerHTML = '';
-    $('#scanPlaceholder').hidden = false;
-    $('#scanStatus').textContent = '';
-    delete $('#scanResult').dataset.verdict;
-    $('#sAdvertised').focus();
+    resetScan();
   });
 
   $('#scanForm').addEventListener('keydown', (event) => {
@@ -519,29 +920,66 @@
     const appName = $('#rApp').value.trim();
     if (!appName) return;
 
-    reports.unshift({
-      id: String(Date.now()),
+    const report = {
       app: appName,
       promised: numberOrNull($('#rPromised')),
       received: numberOrNull($('#rReceived')),
       note: $('#rNote').value.trim(),
       dateLabel: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-    });
+    };
+
+    const wasEditing = Boolean(editingId);
+    if (editingId) {
+      reports = reports.map((item) => item.id === editingId ? { ...item, ...report } : item);
+    } else {
+      reports.unshift({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, ...report });
+    }
 
     saveReports();
     renderReports();
-    event.target.reset();
+    resetReportForm();
 
     const status = $('#formStatus');
-    status.textContent = 'Logged. It is saved on this device only.';
+    status.textContent = wasEditing ? 'Updated. It is still saved on this device only.' : 'Logged. It is saved on this device only.';
     window.setTimeout(() => { if (status.textContent) status.textContent = ''; }, 4000);
   });
 
   $('#reportList').addEventListener('click', (event) => {
-    const button = event.target.closest('[data-remove]');
-    if (!button) return;
-    reports = reports.filter((report) => report.id !== button.dataset.remove);
+    const dossier = event.target.closest('[data-dossier]');
+    if (dossier) {
+      openDossier(dossier.dataset.dossier);
+      return;
+    }
+    const remove = event.target.closest('[data-remove]');
+    const edit = event.target.closest('[data-edit]');
+    if (edit) {
+      startEditReport(edit.dataset.edit);
+      return;
+    }
+    if (!remove) return;
+    reports = reports.filter((report) => report.id !== remove.dataset.remove);
+    if (editingId === remove.dataset.remove) resetReportForm();
     saveReports();
     renderReports();
+  });
+
+  $('#cancelEdit').addEventListener('click', () => {
+    resetReportForm();
+    $('#formStatus').textContent = '';
+  });
+
+  $('#exportJson').addEventListener('click', () => exportReports('json'));
+  $('#exportCsv').addEventListener('click', () => exportReports('csv'));
+
+  $('#clearReports').addEventListener('click', () => {
+    if (!reports.length) return;
+    if (!window.confirm(`Delete all ${reports.length} saved field report${reports.length === 1 ? '' : 's'}? This cannot be undone.`)) return;
+    reports = [];
+    saveReports();
+    resetReportForm();
+    renderReports();
+    const status = $('#formStatus');
+    status.textContent = 'All local field reports cleared.';
+    window.setTimeout(() => { if (status.textContent) status.textContent = ''; }, 4000);
   });
 })();
