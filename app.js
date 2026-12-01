@@ -2,6 +2,49 @@
 (() => {
   'use strict';
 
+  /* ---------------- origin guard ---------------- */
+
+  // The dossiers only render on the site's own hosts. A copy served anywhere
+  // else gets a notice instead of a working page. If you move the site to a
+  // new domain, add it here first or the notice will appear on your own site.
+  const OFFICIAL_HOSTS = [
+    'scam-pro-tecters-ltdymq-preview.freebuff.site',
+    'scam-pro-tecters.freebuff.site',
+    'localhost',
+    '127.0.0.1',
+  ];
+
+  const HOST = location.hostname;
+  const UNOFFICIAL = Boolean(HOST) && !HOST.endsWith('.freebuff.site') && !OFFICIAL_HOSTS.includes(HOST);
+
+  if (UNOFFICIAL) {
+    const panel = document.createElement('div');
+    panel.style.cssText = 'max-width:38rem;margin:16vh auto;padding:0 24px;font:16px/1.6 system-ui,sans-serif;color:#f2f2ee';
+
+    const title = document.createElement('h1');
+    title.style.cssText = 'margin:0 0 14px;font-size:26px;letter-spacing:-0.02em';
+    title.textContent = 'Unofficial copy';
+
+    const body = document.createElement('p');
+    body.style.cssText = 'margin:0 0 12px;color:#9aa0a9';
+    body.textContent = 'This is not the Scam Pro-Tecters site. Scores, prices and sources here may be edited, out of date, or missing. Read the real, dated version at ';
+
+    const link = document.createElement('a');
+    link.href = 'https://scam-pro-tecters-ltdymq-preview.freebuff.site/';
+    link.textContent = 'scam-pro-tecters-ltdymq-preview.freebuff.site';
+    link.style.color = '#ff5533';
+    body.append(link);
+
+    const code = document.createElement('p');
+    code.style.cssText = 'margin:0;font:12px/1.6 ui-monospace,monospace;color:#6d737c';
+    code.textContent = 'HOST ' + HOST + ' · NOT VERIFIED';
+
+    panel.append(title, body, code);
+    document.body.replaceChildren(panel);
+    document.body.style.background = '#0a0b0d';
+    return;
+  }
+
   const APPS = Array.isArray(window.SPT_APPS) ? window.SPT_APPS : [];
   const LABEL = { avoid: 'Avoid', caution: 'Caution', verified: 'Verified', fake: 'Fake' };
   const displayVerdict = (app) => (app.fake ? 'fake' : app.real ? app.verdict : 'sample');
