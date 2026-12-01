@@ -1,4 +1,4 @@
-/* Scam Pro-Tecters — second catalogue.
+/* Scam Pro-Tectors — second catalogue.
    These are real services. Spend is "Not published" wherever no source gives
    a figure; no payout is invented for offers whose live card is not public. */
 

@@ -1,4 +1,4 @@
-/* Scam Pro-Tecters — dossiers, reality math, field reports. */
+/* Scam Pro-Tectors — dossiers, reality math, field reports. */
 (() => {
   'use strict';
 
@@ -27,7 +27,7 @@
 
     const body = document.createElement('p');
     body.style.cssText = 'margin:0 0 12px;color:#9aa0a9';
-    body.textContent = 'This is not the Scam Pro-Tecters site. Scores, prices and sources here may be edited, out of date, or missing. Read the real, dated version at ';
+    body.textContent = 'This is not the Scam Pro-Tectors site. Scores, prices and sources here may be edited, out of date, or missing. Read the real, dated version at ';
 
     const link = document.createElement('a');
     link.href = 'https://scam-pro-tecters-ltdymq-preview.freebuff.site/';

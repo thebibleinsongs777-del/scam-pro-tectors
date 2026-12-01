@@ -1,4 +1,4 @@
-// Static-asset Worker for Scam Pro-Tecters.
+// Static-asset Worker for Scam Pro-Tectors.
 // Assets are served directly; the Worker hardens every response and handles
 // direct navigation to an unknown path by returning the single page.
 const SECURITY_HEADERS = {
