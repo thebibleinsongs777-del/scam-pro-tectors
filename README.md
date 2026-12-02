@@ -12,7 +12,7 @@ All 19 site occurrences read `Scam Pro-Tectors`:
 
 ## Hosting
 
-The site is served from `scam-pro-tectors-bvums9-preview.freebuff.site`. The Sites project overview is named **Scam Pro-Tectors**; its subdomain is lowercase by design. The canonical link, `og:url`, `sitemap.xml` and the host list in `app.js` all point at that host.
+The site is served from `payout-dossiers-xb3tae-preview.freebuff.site`, under a Sites project named **Payout Dossiers** — the neutral hostname exists because Spectrum's content filter blocks `scam-pro-tectors-bvums9-preview.freebuff.site` on the editor's home connection. The brand on the page is still **Scam Pro-Tectors**. The canonical link, `og:url`, `sitemap.xml` and the host list in `app.js` all point at the new host.
 
 ## Still misspelled
 
