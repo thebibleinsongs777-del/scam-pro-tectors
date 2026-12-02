@@ -60,6 +60,37 @@
   };
   const $ = (sel) => document.querySelector(sel);
 
+  /* ---------------- mail helpers ---------------- */
+
+  // Mail apps are fragile about mailto: URLs. Everything we hand them is reduced
+  // to plain ASCII, the address goes in the path rather than a query field, and
+  // the body is capped well under the ~2,000 characters strict handlers accept.
+  const SUPPORT_ADDRESS = 'Myersx3Builders@gmail.com';
+  const MAIL_BODY_LIMIT = 700;
+
+  const asciiText = (value) => String(value)
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"')
+    .replace(/[\u2013\u2014]/g, '-')
+    .replace(/\u00b7/g, '|')
+    .replace(/\u2026/g, '...')
+    .replace(/[^\x20-\x7E\n]/g, '');
+
+  function buildMailto({ to = SUPPORT_ADDRESS, subject = '', body = '' } = {}) {
+    const address = String(to).trim() || SUPPORT_ADDRESS;
+    const text = asciiText(body);
+    const capped = text.length > MAIL_BODY_LIMIT
+      ? `${text.slice(0, MAIL_BODY_LIMIT - 32).replace(/\s+\S*$/, '')}\n\n[shortened to fit your mail app]`
+      : text;
+
+    const query = [];
+    if (subject) query.push(`subject=${encodeURIComponent(asciiText(subject))}`);
+    if (capped) query.push(`body=${encodeURIComponent(capped)}`);
+    return `mailto:${address}${query.length ? `?${query.join('&')}` : ''}`;
+  }
+
+  const openMail = (draft) => window.location.assign(buildMailto(draft));
+
   const esc = (value) => String(value).replace(/[&<>"']/g, (ch) => (
     { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]
   ));
@@ -1014,27 +1045,17 @@
     $('#formStatus').textContent = '';
   });
 
-  function emailReports() {
-    if (!reports.length) return;
-    const TO = 'Myersx3Builders@gmail.com';
-    const ascii = (value) => String(value)
-      .replace(/[\u2018\u2019]/g, "'")
-      .replace(/[\u201C\u201D]/g, '"')
-      .replace(/[\u2013\u2014]/g, '-')
-      .replace(/\u00b7/g, '|')
-      .replace(/\u2026/g, '...')
-      .replace(/[^\x20-\x7E\n]/g, '');
-
+  function logDraft() {
     const lines = [];
     let size = 0;
 
     for (const [index, report] of reports.entries()) {
       const bits = [
-        `${ascii(report.app)} - promised ${report.promised === null ? 'not stated' : money(report.promised)}`,
+        `${report.app} - promised ${report.promised === null ? 'not stated' : money(report.promised)}`,
         `received ${report.received === null ? 'not stated' : money(report.received)}`,
       ];
-      if (report.note) bits.push(`note: ${ascii(String(report.note).replace(/\s+/g, ' ')).slice(0, 80)}`);
-      if (report.dateLabel) bits.push(`logged ${ascii(report.dateLabel)}`);
+      if (report.note) bits.push(`note: ${String(report.note).replace(/\s+/g, ' ').slice(0, 80)}`);
+      if (report.dateLabel) bits.push(`logged ${report.dateLabel}`);
 
       const line = bits.join(', ');
       if (size + line.length > 700) {
@@ -1045,21 +1066,61 @@
       size += line.length + 1;
     }
 
-    const subject = ascii(`Payout log - ${reports.length} report${reports.length === 1 ? '' : 's'}`);
-    const body = ascii(`Payout log from Scam Pro-Tectors\n\n${lines.join('\n')}\n\nSent from the local log in my browser.`);
+    return {
+      subject: `Payout log - ${reports.length} report${reports.length === 1 ? '' : 's'}`,
+      body: `Payout log from Scam Pro-Tectors\n\n${lines.join('\n')}\n\nSent from the local log in my browser.`,
+    };
+  }
 
-    // The address goes in the path and the text stays ASCII: a percent-encoded em
-    // dash or an over-long body makes some mail handlers open an empty draft.
-    window.location.assign(`mailto:${TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`);
-
+  function flashMailStatus(message, ms = 9000) {
     const status = $('#emailStatus');
-    if (status) {
-      status.textContent = 'Draft opened in your mail app, addressed to Myersx3Builders@gmail.com. If it opens empty, copy that address and attach the CSV export instead.';
-      window.setTimeout(() => { if (status.textContent) status.textContent = ''; }, 9000);
+    if (!status) return;
+    status.textContent = message;
+    window.setTimeout(() => { if (status.textContent === message) status.textContent = ''; }, ms);
+  }
+
+  function emailReports() {
+    if (!reports.length) return;
+    openMail(logDraft());
+    flashMailStatus(`Draft opened in your mail app, addressed to ${SUPPORT_ADDRESS}. If it opens empty, use Copy log instead.`);
+  }
+
+  async function copyLog() {
+    if (!reports.length) return;
+    const { subject, body } = logDraft();
+    const text = `To: ${SUPPORT_ADDRESS}\nSubject: ${asciiText(subject)}\n\n${asciiText(body)}`;
+
+    let copied = false;
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      }
+    } catch (error) {
+      copied = false;
     }
+
+    if (!copied) {
+      // Plain-http pages and older browsers have no async clipboard, so fall back
+      // to selecting a hidden field.
+      const field = document.createElement('textarea');
+      field.value = text;
+      field.setAttribute('readonly', '');
+      field.style.cssText = 'position:fixed;top:-1000px;left:-1000px;opacity:0';
+      document.body.append(field);
+      field.select();
+      try { copied = document.execCommand('copy'); } catch (error) { copied = false; }
+      field.remove();
+    }
+
+    flashMailStatus(copied
+      ? `Copied ${reports.length} ${reports.length === 1 ? 'entry' : 'entries'} with the address and subject - paste it into an email to ${SUPPORT_ADDRESS}.`
+      : `Copying was blocked by the browser. Use Export CSV and email it to ${SUPPORT_ADDRESS}.`);
   }
 
   $('#emailReports').addEventListener('click', emailReports);
+  const copyButton = $('#copyLog');
+  if (copyButton) copyButton.addEventListener('click', copyLog);
   $('#exportJson').addEventListener('click', () => exportReports('json'));
   $('#exportCsv').addEventListener('click', () => exportReports('csv'));
 
