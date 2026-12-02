@@ -1,4 +1,4 @@
-/* Scam Pro-Tectors — structured ratings for the dossiers.
+/* Scam Pro-tectors — structured ratings for the dossiers.
 
    Every dossier carries a block. App Store figures are the listing's own
    average and rating count, read from Apple's search API on Dec 2, 2026;
