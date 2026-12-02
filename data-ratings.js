@@ -25,6 +25,7 @@
     },
     'beastplinko': {
       appStore: { status: 'none', note: 'no store listing; the download leads to a casino sign-up' },
+      trustpilot: { status: 'none', note: 'no Trustpilot profile: the advertised app does not exist, and the “Plinko” profiles belong to unrelated casinos' },
     },
     'coinmaster': {
       appStore: { score: 4.8, count: 'about 1.4M ratings', checked: 'Dec 2, 2026' },
@@ -40,6 +41,7 @@
     },
     'worldofwarships': {
       appStore: { status: 'none', note: 'the iOS listing is World of Warships Blitz, a different product' },
+      trustpilot: { status: 'scored', score: 1.2, count: '336 reviews', checked: 'Dec 2, 2026', note: 'the profile is worldofwarships.eu, separate from Wargaming’s own profile'},
     },
     'beastgo': {
       appStore: { score: 4.7, count: 'about 4K ratings', note: 'same game on iOS (bundle com.ninthart.beastgo.ios); the Freecash offer itself is Android-only', checked: 'Dec 2, 2026' },
@@ -61,6 +63,7 @@
     },
     'justplay': {
       appStore: { status: 'none', note: 'Android-only app; no App Store listing. JustPlay’s own terms say the iOS app under this name is not operated by JustPlay' },
+      trustpilot: { status: 'scored', score: 2.9, count: '2,248 reviews', checked: 'Dec 2, 2026'},
     },
     'amazesmash': {
       appStore: { score: 4.7, count: 'about 5K ratings', checked: 'Dec 2, 2026' },
@@ -148,6 +151,7 @@
     },
     'colorwoodblock': {
       appStore: { status: 'none', note: 'no App Store listing found at check time' },
+      trustpilot: { status: 'none', note: 'no Trustpilot profile for the game; the offer is reviewed through the app stores only' },
     },
     'disneysolitaire': {
       appStore: { score: 4.9, count: 'about 805K ratings', checked: 'Dec 2, 2026' },
@@ -157,9 +161,11 @@
     },
     'goblinwood': {
       appStore: { status: 'none', note: 'no App Store listing found at check time' },
+      trustpilot: { status: 'none', note: 'no Trustpilot profile for the game or for its publisher ProGamesLab' },
     },
     'goodmastrs3d': {
       appStore: { status: 'none', note: 'no App Store listing found at check time' },
+      trustpilot: { status: 'none', note: 'no Trustpilot profile for the game' },
     },
     'seaofconquest': {
       appStore: { score: 4.4, count: 'about 6K ratings', checked: 'Dec 2, 2026' },
@@ -211,6 +217,7 @@
     },
     'swagbucksmahjong': {
       appStore: { status: 'none', note: 'no App Store listing for this offer; the closest match was an unrelated mahjong app' },
+      trustpilot: { status: 'none', note: 'runs inside Swagbucks; the Swagbucks profile recorded in that dossier covers the platform, not this game' },
     },
     'surveyjunkie': {
       appStore: { score: 4.6, count: 'about 88K ratings', checked: 'Dec 2, 2026' },
@@ -307,6 +314,7 @@
     },
     'shopkickapp': {
       appStore: { status: 'none', note: 'no App Store listing found at check time' },
+      trustpilot: { status: 'scored', score: 3.5, count: '957 reviews', checked: 'Dec 2, 2026'},
     },
     'mypoints': {
       appStore: { score: 4.2, count: 'about 6K ratings', checked: 'Dec 2, 2026' },
@@ -324,6 +332,7 @@
     },
     'appstation': {
       appStore: { status: 'none', note: 'Android-only app; no App Store listing' },
+      trustpilot: { status: 'none', note: 'no Trustpilot profile for appstation.online; its reviews are on Google Play' },
     },
     'custard': {
       appStore: { status: 'none', note: 'UK offerwall, web only; no App Store listing' },
