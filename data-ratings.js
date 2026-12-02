@@ -41,7 +41,7 @@
       appStore: { status: 'none', note: 'the iOS listing is World of Warships Blitz, a different product' },
     },
     'beastgo': {
-      appStore: { score: 4.7, count: 'about 4K ratings', checked: 'Dec 2, 2026' },
+      appStore: { score: 4.7, count: 'about 4K ratings', note: 'same game on iOS (bundle com.ninthart.beastgo.ios); the Freecash offer itself is Android-only', checked: 'Dec 2, 2026' },
     },
     'zipscratch': {
       appStore: { score: 4.4, count: 'about 3K ratings', checked: 'Dec 2, 2026' },
@@ -59,7 +59,7 @@
       appStore: { score: 4.7, count: 'about 4K ratings', checked: 'Dec 2, 2026' },
     },
     'justplay': {
-      appStore: { score: 4.7, count: 'about 235K ratings', checked: 'Dec 2, 2026' },
+      appStore: { status: 'none', note: 'JustPlay states the App Store app is not operated by JustPlay; the iOS listing under this name is a different app' },
     },
     'amazesmash': {
       appStore: { score: 4.7, count: 'about 5K ratings', checked: 'Dec 2, 2026' },
