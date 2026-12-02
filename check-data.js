@@ -16,6 +16,7 @@ const ROOT = __dirname;
 const errors = [];
 const warnings = [];
 const notes = [];
+let ratingIds = [];
 
 const fail = (message) => errors.push(message);
 const warn = (message) => warnings.push(message);
@@ -51,9 +52,83 @@ function checkDate(value) {
   return date.toISOString().slice(0, 10);
 }
 
+/* ---- structured ratings ---- */
+
+const RATING_SOURCES = ['appStore', 'googlePlay', 'trustpilot', 'editorial'];
+const RATING_STATUS = { appStore: ['none'], googlePlay: ['none'], trustpilot: ['scored', 'suspended', 'none'] };
+const EDITORIAL_SCORE_RE = /^\d+(?:\.\d)?\/(?:5|10|100)$/;
+
+function checkRatingDate(value, at, where) {
+  const text = String(value || '');
+  const monthOnly = /^([A-Z][a-z]{2}) (\d{4})$/.exec(text);
+  if (monthOnly) {
+    if (MONTHS.indexOf(monthOnly[1]) < 0) fail(`${at}: ratings.${where}.checked "${text}" has no real month`);
+    return;
+  }
+  if (!checkDate(text)) fail(`${at}: ratings.${where}.checked "${text}" is not "Mon YYYY" or a real "Mon D, YYYY" date`);
+}
+
+function checkRatingBlock(block, at, where) {
+  if (!block || typeof block !== 'object') return fail(`${at}: ratings.${where} is not an object`);
+  if (block.status !== undefined) {
+    const allowed = RATING_STATUS[where];
+    if (!allowed || allowed.indexOf(block.status) < 0) {
+      fail(`${at}: ratings.${where}.status "${block.status}" is not one of ${(allowed || []).join('/')}`);
+    }
+    if (block.status !== 'scored') {
+      if (!isText(block.note)) fail(`${at}: ratings.${where}.status "${block.status}" needs a note saying what the source shows`);
+      if (block.score !== undefined) fail(`${at}: ratings.${where} has a status and a score; use one or the other`);
+      if (block.checked !== undefined) checkRatingDate(block.checked, at, where);
+      return;
+    }
+  }
+  if (!isNumber(block.score) || block.score <= 0 || block.score > 5) {
+    fail(`${at}: ratings.${where}.score ${JSON.stringify(block.score)} is not a number above 0 and up to 5`);
+  }
+  if (block.count !== undefined && !isText(block.count)) {
+    fail(`${at}: ratings.${where}.count must be text such as "about 182K ratings", or left out`);
+  }
+  if (!isText(block.checked)) fail(`${at}: ratings.${where} has a score but no checked date`);
+  else checkRatingDate(block.checked, at, where);
+}
+
+function checkRatings(app, at) {
+  const ratings = app.ratings;
+  if (ratings === undefined) return;
+  if (!ratings || typeof ratings !== 'object') return fail(`${at}: ratings must be an object`);
+
+  const keys = Object.keys(ratings);
+  if (!keys.length) return fail(`${at}: ratings is empty`);
+  for (const key of keys) {
+    if (RATING_SOURCES.indexOf(key) < 0) fail(`${at}: ratings.${key} is not one of ${RATING_SOURCES.join('/')}`);
+  }
+
+  for (const key of ['appStore', 'googlePlay', 'trustpilot']) {
+    if (ratings[key]) checkRatingBlock(ratings[key], at, key);
+  }
+
+  if (ratings.editorial !== undefined) {
+    const list = ratings.editorial;
+    if (!Array.isArray(list) || list.length < 2) {
+      fail(`${at}: ratings.editorial must list at least 2 reviewer scores, or be left out`);
+    } else {
+      list.forEach((item, index) => {
+        if (!isText(item && item.label)) fail(`${at}: ratings.editorial ${index + 1} has no reviewer label`);
+        if (!isText(item && item.score) || !EDITORIAL_SCORE_RE.test(item.score)) {
+          fail(`${at}: ratings.editorial ${index + 1} score "${item && item.score}" is not a published "4.3/5", "8.3/10" or "91/100" figure`);
+        }
+      });
+    }
+  }
+
+  const usable = ['appStore', 'googlePlay', 'trustpilot'].some((key) => ratings[key])
+    || Boolean(ratings.editorial && ratings.editorial.length);
+  if (!usable) fail(`${at}: ratings has no usable block`);
+}
+
 function loadApps() {
   const sandbox = { window: {} };
-  for (const file of ['data.js', 'data-extra.js']) {
+  for (const file of ['data.js', 'data-extra.js', 'data-ratings.js']) {
     try {
       vm.runInNewContext(read(file), sandbox, { filename: file, timeout: 5000 });
     } catch (error) {
@@ -65,6 +140,7 @@ function loadApps() {
     fail('data.js + data-extra.js produced no non-empty window.SPT_APPS array');
     return null;
   }
+  ratingIds = Array.isArray(sandbox.window.SPT_RATINGS_IDS) ? sandbox.window.SPT_RATINGS_IDS : [];
   return sandbox.window.SPT_APPS;
 }
 
@@ -147,6 +223,8 @@ function checkDossier(app, seenIds) {
     const duplicates = urls.filter((url, index) => urls.indexOf(url) !== index);
     if (duplicates.length) fail(`${at}: duplicate source url(s) ${list([...new Set(duplicates)])}`);
   }
+
+  checkRatings(app, at);
 
   return isoChecked;
 }
@@ -263,6 +341,8 @@ function report({ total, computed, singleDate } = {}) {
   }));
   const reused = Object.entries(shared).filter(([, ids]) => ids.size > 1).length;
   if (reused) note(`${reused} source url(s) are cited by more than one dossier (allowed — shared evidence)`);
+  const rated = apps.filter((app) => app.ratings).length;
+  if (rated) note(`ratings: ${rated} dossier(s) carry store or review-site figures`);
   note(`flags: ${apps.reduce((sum, app) => sum + (app.flags || []).length, 0)} · evidence: ${apps.reduce((sum, app) => sum + (app.evidence || []).length, 0)} · sources: ${apps.reduce((sum, app) => sum + (app.sources || []).length, 0)}`);
 }
 
@@ -276,6 +356,9 @@ if (apps) {
     const isoDate = checkDossier(app, seenIds);
     if (isoDate) dates.add(isoDate);
   });
+  for (const id of ratingIds) {
+    if (!seenIds.has(id)) fail(`data-ratings.js: "${id}" is not a dossier id (a typo, or the dossier was renamed)`);
+  }
   summary = checkMarkup(apps, dates);
   report(summary);
 }
