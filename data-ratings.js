@@ -2,8 +2,9 @@
 
    Every dossier carries a block. App Store figures are the listing's own
    average and rating count, read from Apple's search API on Dec 2, 2026;
-   Google Play, Trustpilot and editorial figures come from the sources the
-   dossier cites. A block with status 'none' is a finding, not a zero: the
+   Google Play and editorial figures come from the sources the dossier
+   cites; Trustpilot figures are the profile's own TrustScore, read on the
+   checked date. A block with status 'none' is a finding, not a zero: the
    note says why no listing or score could be recorded. Scores are out of 5.
    The checked date is either "Mon YYYY" or "Mon D, YYYY". */
 
@@ -96,6 +97,7 @@
     },
     'scrambly': {
       appStore: { status: 'none', note: 'the only App Store listing is a separate walking app, not this offerwall' },
+      trustpilot: { status: 'scored', score: 4.3, count: '21,833 reviews', checked: 'Dec 2, 2026'},
     },
     'bingoclash': {
       appStore: { score: 4.5, count: 'about 125K ratings', checked: 'Dec 2, 2026' },
@@ -218,6 +220,7 @@
     },
     'prolific': {
       appStore: { status: 'none', note: 'web platform; no iOS app' },
+      trustpilot: { status: 'scored', score: 4.5, count: '15,614 reviews', checked: 'Dec 2, 2026'},
     },
     'qmee': {
       appStore: { score: 4.6, count: 'about 35K ratings', checked: 'Dec 2, 2026' },
@@ -227,15 +230,18 @@
     },
     'cloudresearchconnect': {
       appStore: { status: 'none', note: 'web platform; no iOS app' },
+      trustpilot: { status: 'scored', score: 2.3, count: '183 reviews', checked: 'Dec 2, 2026', note: 'the Trustpilot profile covers CloudResearch as a whole, not Connect alone'},
     },
     'respondent': {
       appStore: { status: 'none', note: 'web platform; no iOS app' },
+      trustpilot: { status: 'scored', score: 3.8, count: '1,477 reviews', checked: 'Dec 2, 2026'},
     },
     'usertesting': {
       appStore: { score: 3.1, count: 'about 3K ratings', checked: 'Dec 2, 2026' },
     },
     'userinterviews': {
       appStore: { status: 'none', note: 'web platform; no iOS app' },
+      trustpilot: { status: 'scored', score: 3.2, count: '1,274 reviews', checked: 'Dec 2, 2026'},
     },
     'dscout': {
       appStore: { score: 4.4, count: 'about 4K ratings', checked: 'Dec 2, 2026' },
@@ -251,9 +257,11 @@
     },
     'microworkers': {
       appStore: { status: 'none', note: 'web platform; no iOS app' },
+      trustpilot: { status: 'none', note: 'no Trustpilot profile for microworkers.com; microworkers.info is an unrelated lookalike domain' },
     },
     'sproutgigs': {
       appStore: { status: 'none', note: 'web platform; no iOS app' },
+      trustpilot: { status: 'suspended', checked: 'Dec 2, 2026', note: 'guidelines breach: Trustpilot removed fake reviews and shows no TrustScore; 1,352 reviews, 66% one-star'},
     },
     'appen': {
       appStore: { score: 1.9, count: '125 ratings', checked: 'Dec 2, 2026' },
@@ -263,12 +271,15 @@
     },
     'mturk': {
       appStore: { status: 'none', note: 'web platform; the old iOS app is discontinued' },
+      trustpilot: { status: 'scored', score: 3, count: '79 reviews', checked: 'Dec 2, 2026'},
     },
     'earnlab': {
       appStore: { status: 'none', note: 'web platform; no iOS app' },
+      trustpilot: { status: 'scored', score: 3, count: '858 reviews', checked: 'Dec 2, 2026'},
     },
     'rapidworkers': {
       appStore: { status: 'none', note: 'web platform; no iOS app' },
+      trustpilot: { status: 'scored', score: 2.5, count: '211 reviews', checked: 'Dec 2, 2026'},
     },
     'rakuten': {
       appStore: { score: 4.8, count: 'about 362K ratings', checked: 'Dec 2, 2026' },
@@ -302,21 +313,25 @@
     },
     'heycash': {
       appStore: { status: 'none', note: 'web platform; no iOS app' },
+      trustpilot: { status: 'scored', score: 3.8, count: '8,535 reviews', checked: 'Dec 2, 2026'},
     },
     'kashkick': {
       appStore: { score: 4.7, count: 'about 138K ratings', checked: 'Dec 2, 2026' },
     },
     'topsurveys': {
       appStore: { status: 'none', note: 'web platform; no iOS app' },
+      trustpilot: { status: 'none', note: 'no Trustpilot profile for this panel; the 2 reviews under topsurveys.com are filed as phone/internet services and cannot be tied to it' },
     },
     'appstation': {
       appStore: { status: 'none', note: 'Android-only app; no App Store listing' },
     },
     'custard': {
       appStore: { status: 'none', note: 'UK offerwall, web only; no App Store listing' },
+      trustpilot: { status: 'scored', score: 4.4, count: '1,389 reviews', checked: 'Dec 2, 2026', note: 'the profile is joincustard.co.uk'},
     },
     'playbackrewards': {
       appStore: { status: 'none', note: 'no App Store listing found at check time' },
+      trustpilot: { status: 'scored', score: 2.8, count: '3 reviews', checked: 'Dec 2, 2026', note: 'too few reviews to read as a rating'},
     },
     'lonestar-casino': {
       appStore: { score: 4.3, count: 'about 1.4K ratings', checked: 'Dec 2, 2026' },
