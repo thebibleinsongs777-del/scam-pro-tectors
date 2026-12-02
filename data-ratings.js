@@ -277,8 +277,8 @@
       appStore: { score: 4.2, count: 'about 81K ratings', checked: 'Dec 2, 2026' },
     },
     'mturk': {
-      appStore: { status: 'none', note: 'web platform; the old iOS app is discontinued' },
-      trustpilot: { status: 'scored', score: 3, count: '79 reviews', checked: 'Dec 2, 2026'},
+      appStore: { status: 'none', note: 'no listing: Mechanical Turk permanently closed on Sep 30, 2026, and the old iOS app is discontinued' },
+      trustpilot: { status: 'scored', score: 3, count: '79 reviews', checked: 'Dec 2, 2026', note: 'historic score — the service closed in September 2026'},
     },
     'earnlab': {
       appStore: { status: 'none', note: 'web platform; no iOS app' },
