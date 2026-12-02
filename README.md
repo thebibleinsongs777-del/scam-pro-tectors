@@ -12,7 +12,7 @@ All 19 site occurrences read `Scam Pro-Tectors`:
 
 ## Hosting
 
-The site is served from `scam-pro-tectors-bvums9-preview.freebuff.site`. The canonical link, `og:url`, `sitemap.xml` and the host list in `app.js` all point at that one host.
+The site's public address is `https://www.scampro-tectors.com/` (domain registered Dec 2, 2026; the bare `scampro-tectors.com` is listed too, so both forms render). The canonical link, `og:url`, `sitemap.xml` and the host list in `app.js` all point at it. The two `freebuff.site` preview hosts stay in the host list so the Sites copy keeps rendering until the domain is pointed at a host.
 
 A neutral-hostname experiment was tried on Dec 2, 2026: the site was moved to a **Payout Dossiers** Sites project at `payout-dossiers-xb3tae-preview.freebuff.site` to dodge Spectrum's content filter. The filter blocks that host too (it appears to block live `*.freebuff.site` pages from the editor's connection), so the move bought nothing and the references were reverted. The Payout Dossiers project is retained unpublished; its preview returns 404.
 
