@@ -17,7 +17,7 @@ The site is served from `scam-pro-tectors-bvums9-preview.freebuff.site`. The Sit
 ## Still misspelled
 
 - The folder and the GitHub remote URL use `scam-pro-tecters`. Renaming the repository is a GitHub-side action; the folder name only affects local paths.
-- The older Sites project is still named **Scam Pro-Tecters** (host `scam-pro-tecters-ltdymq-preview.freebuff.site`). It should be deleted in the Sites panel once the new project is confirmed; Sites exposes no rename call here.
+- The older Sites project is still named **Scam Pro-Tecters**. Its preview was unpublished on Dec 2, 2026 and now returns 404; the project itself still appears in the Sites panel until it is deleted there.
 
 ## History
 
