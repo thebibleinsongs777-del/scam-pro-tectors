@@ -103,6 +103,98 @@
   const compact = (n) => '$' + Number(n).toLocaleString('en-US', { maximumFractionDigits: 0 });
   const int = (n) => Number(n).toLocaleString('en-US');
 
+  /* ---------------- ratings ---------------- */
+
+  const RATING_LABELS = { appStore: 'App Store', googlePlay: 'Google Play', trustpilot: 'Trustpilot' };
+
+  function ratingScore(block) {
+    return block && typeof block.score === 'number' ? block.score.toFixed(1) : null;
+  }
+
+  function ratingTitle(name, block) {
+    if (block.status === 'none') return `${name}: ${block.note || 'no listing'}`;
+    const bits = [`${name}: ${ratingScore(block)} out of 5`];
+    if (block.count) bits.push(`from ${block.count}`);
+    if (block.checked) bits.push(`checked ${block.checked}`);
+    if (block.note) bits.push(block.note);
+    return bits.join(' — ');
+  }
+
+  function ratingsPills(ratings) {
+    const pills = [];
+    const push = (cls, text, title) => pills.push(
+      `<span class="rating-pill ${cls}" title="${esc(title)}">${esc(text)}</span>`,
+    );
+
+    for (const key of ['appStore', 'googlePlay']) {
+      const block = ratings[key];
+      if (!block) continue;
+      const score = ratingScore(block);
+      if (score) push(`rating-${key}`, `${key === 'appStore' ? '★' : '▶'} ${score}`, ratingTitle(RATING_LABELS[key], block));
+      else if (block.status === 'none') push('rating-off', `${RATING_LABELS[key]}: none`, block.note || 'no listing');
+    }
+
+    const trustpilot = ratings.trustpilot;
+    if (trustpilot) {
+      if (trustpilot.status === 'scored' && ratingScore(trustpilot)) {
+        push('rating-tp', `TP ${ratingScore(trustpilot)}`, ratingTitle('Trustpilot', trustpilot));
+      } else {
+        const label = trustpilot.status === 'suspended' ? 'no score' : 'none';
+        push('rating-off', `TP: ${label}`, trustpilot.note || 'no Trustpilot score');
+      }
+    }
+
+    if (ratings.editorial && ratings.editorial.length) {
+      const count = ratings.editorial.length;
+      push('rating-ed', `${count} editorial${count === 1 ? '' : 's'}`,
+        ratings.editorial.map((item) => `${item.label} ${item.score}`).join(' · '));
+    }
+
+    return pills.join('');
+  }
+
+  function ratingRow(name, block) {
+    if (block.status === 'none') {
+      return `<tr><td>${esc(name)}</td><td colspan="3">${esc(block.note || 'No listing')}</td></tr>`;
+    }
+    if (block.status && block.status !== 'scored') {
+      const note = block.note ? ` — ${esc(block.note)}` : '';
+      const date = block.checked ? ` <span class="rating-date">checked ${esc(block.checked)}</span>` : '';
+      return `<tr><td>${esc(name)}</td><td colspan="3"><b>No score</b>${note}${date}</td></tr>`;
+    }
+    return `<tr><td>${esc(name)}</td><td><b>${esc(ratingScore(block))}</b> / 5</td>`
+      + `<td>${esc(block.count || '—')}</td><td>${block.checked ? esc(block.checked) : '—'}</td></tr>`;
+  }
+
+  function ratingsBlock(ratings) {
+    if (!ratings) return '';
+
+    const rows = [];
+    if (ratings.appStore) rows.push(ratingRow('App Store', ratings.appStore));
+    if (ratings.googlePlay) rows.push(ratingRow('Google Play', ratings.googlePlay));
+    if (ratings.trustpilot) rows.push(ratingRow('Trustpilot', ratings.trustpilot));
+
+    const table = rows.length
+      ? `<table class="ratings-table">
+          <thead><tr><th>Source</th><th>Score</th><th>Ratings</th><th>Checked</th></tr></thead>
+          <tbody>${rows.join('')}</tbody>
+        </table>`
+      : '';
+
+    const list = ratings.editorial && ratings.editorial.length ? ratings.editorial : null;
+    const editorial = list
+      ? `<h4 class="ratings-sub">Editorial scores <span class="h-count">${list.length} reviews</span></h4>
+        <ul class="editorial">
+          ${list.map((item) => `<li><span>${esc(item.label)}</span><b>${esc(item.score)}</b></li>`).join('')}
+        </ul>
+        <p class="ratings-note">Published on different scales, so read the spread rather than any single figure.</p>`
+      : '';
+
+    return `<h3 class="sheet-h">Ratings <span class="h-count">store and review-site figures</span></h3>
+      ${table}
+      ${editorial}`;
+  }
+
   /* ---------------- stats ---------------- */
 
   function renderStats() {
@@ -236,6 +328,7 @@
               : `<b class="num">${compact(app.promisedWeekly)}<small>${app.promiseUnit || '/wk'}</small></b>`}</span>
             <span class="cmp-cell"><span>${app.estimate ? 'Realistic rate' : 'Actually paid'}</span>${paid}</span>
           </span>
+          ${app.ratings ? `<span class="ratings-row">${ratingsPills(app.ratings)}</span>` : ''}
           <span class="mini">
             ${app.fake ? '<span class="fake-mark">Fake app</span>' : app.real ? '<span class="real-mark">Real service</span>' : ''}
             <span>${esc(app.adLoadLabel || `${app.adLoad} min ads/hr`)}</span>
@@ -371,6 +464,8 @@
         <div><span>Users who reach it</span><b>${esc(app.reachLabel || `${app.reachRate}%`)}</b></div>
         <div><span>Cashout time</span><b>${esc(app.payoutLabel || (app.payoutDays === null ? 'Never seen' : `${app.payoutDays} days`))}</b></div>
       </div>
+
+      ${ratingsBlock(app.ratings)}
 
       <p class="callout">${callout}</p>
 
