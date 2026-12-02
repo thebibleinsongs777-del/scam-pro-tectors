@@ -150,7 +150,7 @@
       appStore: { score: 2.2, count: '106 ratings', checked: 'Dec 2, 2026' },
     },
     'colorwoodblock': {
-      appStore: { status: 'none', note: 'no App Store listing found at check time' },
+      appStore: { status: 'none', note: 'no listing under this exact name; the closest is “Colorwood Blocks: Wood Puzzle” (Burny Games, 4.7 from about 25K ratings), but the offer does not name it, so no score is attributed' },
       trustpilot: { status: 'none', note: 'no Trustpilot profile for the game; the offer is reviewed through the app stores only' },
     },
     'disneysolitaire': {
@@ -160,7 +160,7 @@
       appStore: { score: 4.9, count: 'about 20K ratings', checked: 'Dec 2, 2026' },
     },
     'goblinwood': {
-      appStore: { status: 'none', note: 'no App Store listing found at check time' },
+      appStore: { score: 4.8, count: 'about 22K ratings', note: 'listed as “Goblins Wood: lumber tycoon” (ProGamesLab); the offer shortens the name', checked: 'Dec 2, 2026' },
       trustpilot: { status: 'none', note: 'no Trustpilot profile for the game or for its publisher ProGamesLab' },
     },
     'goodmastrs3d': {
@@ -313,8 +313,8 @@
       appStore: { score: 4.7, count: 'about 17K ratings', checked: 'Dec 2, 2026' },
     },
     'shopkickapp': {
-      appStore: { status: 'none', note: 'no App Store listing found at check time' },
-      trustpilot: { status: 'scored', score: 3.5, count: '957 reviews', checked: 'Dec 2, 2026'},
+      appStore: { status: 'none', note: 'no listing: Shopkick shut down on Mar 27, 2026 and the app was pulled from both stores; Shopkick, Inc. filed Chapter 7 on May 29, 2026' },
+      trustpilot: { status: 'scored', score: 3.5, count: '957 reviews', checked: 'Dec 2, 2026', note: 'historic score — the service closed in March 2026'},
     },
     'mypoints': {
       appStore: { score: 4.2, count: 'about 6K ratings', checked: 'Dec 2, 2026' },
