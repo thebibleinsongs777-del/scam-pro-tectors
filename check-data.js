@@ -94,7 +94,7 @@ function checkRatingBlock(block, at, where) {
 
 function checkRatings(app, at) {
   const ratings = app.ratings;
-  if (ratings === undefined) return;
+  if (ratings === undefined) return fail(`${at}: no ratings block — every dossier must carry real figures, or be removed from the catalogue`);
   if (!ratings || typeof ratings !== 'object') return fail(`${at}: ratings must be an object`);
 
   const keys = Object.keys(ratings);

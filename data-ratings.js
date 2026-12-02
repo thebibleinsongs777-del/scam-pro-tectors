@@ -4,8 +4,9 @@
    and rating count, the Google Play score, the Trustpilot status with the
    date it was checked, and the editorial scores a reviewer published.
 
-   A dossier with no figure in its sources gets no entry — a missing block
-   means "not published", not "zero". Scores are the store figure out of 5.
+   Every dossier in the catalogue must have an entry here: the pre-publish
+   check fails a dossier without one, because the site only publishes a
+   dossier that carries real figures. Scores are the store figure out of 5.
    trustpilot.status is 'scored' (with a score), 'suspended' (Trustpilot
    shows no score, see the note) or 'none' (no page). A store block with
    status 'none' means the app is not on that store.
