@@ -1,0 +1,25 @@
+# Scam Pro-Tectors — Apache config for the Namecheap (cPanel) copy.
+# Sites deployed elsewhere ignore this file.
+
+RewriteEngine On
+
+# 1. http -> https
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# 2. bare domain -> www (the canonical host)
+RewriteCond %{HTTP_HOST} ^scampro-tectors\.com$ [NC]
+RewriteRule ^ https://www.scampro-tectors.com%{REQUEST_URI} [L,R=301]
+
+# 3. plain-text content types for the data/worker files
+AddType text/javascript .js
+AddType application/xml .xml
+
+# 4. long cache for the static assets, short for the page
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/html "access plus 10 minutes"
+  ExpiresByType text/css "access plus 1 day"
+  ExpiresByType text/javascript "access plus 1 day"
+  ExpiresByType image/svg+xml "access plus 7 days"
+</IfModule>
