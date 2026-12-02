@@ -1,4 +1,4 @@
-/* Scam Pro-tectors — dossiers, reality math, payout log. */
+/* Scam Pro-Tectors — dossiers, reality math, payout log. */
 (() => {
   'use strict';
 
@@ -27,7 +27,7 @@
 
     const body = document.createElement('p');
     body.style.cssText = 'margin:0 0 12px;color:#9aa0a9';
-    body.textContent = 'This is not the Scam Pro-tectors site. Scores, prices and sources here may be edited, out of date, or missing. Read the real, dated version at ';
+    body.textContent = 'This is not the Scam Pro-Tectors site. Scores, prices and sources here may be edited, out of date, or missing. Read the real, dated version at ';
 
     const link = document.createElement('a');
     link.href = 'https://scam-pro-tectors-bvums9-preview.freebuff.site/';
@@ -1163,7 +1163,7 @@
 
     return {
       subject: `Payout log - ${reports.length} report${reports.length === 1 ? '' : 's'}`,
-      body: `Payout log from Scam Pro-tectors\n\n${lines.join('\n')}\n\nSent from the local log in my browser.`,
+      body: `Payout log from Scam Pro-Tectors\n\n${lines.join('\n')}\n\nSent from the local log in my browser.`,
     };
   }
 

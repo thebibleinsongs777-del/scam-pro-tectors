@@ -1,4 +1,4 @@
-/* Scam Pro-tectors — real-service dossiers.
+/* Scam Pro-Tectors — real-service dossiers.
    Every entry summarises public offer terms, reviews, listings or ad funnels.
    There are no fictional sample entries. */
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Scam Pro-tectors — pre-publish data integrity check.
+/* Scam Pro-Tectors — pre-publish data integrity check.
    Read-only. Loads data.js + data-extra.js into a sandbox, verifies every
    dossier field the page renders without a fallback, then verifies the counts
    written into index.html and sitemap.xml against the data.
@@ -363,7 +363,7 @@ if (apps) {
   report(summary);
 }
 
-console.log('Scam Pro-tectors — data check');
+console.log('Scam Pro-Tectors — data check');
 console.log('===============================');
 if (summary) {
   const { total, computed, singleDate } = summary;
