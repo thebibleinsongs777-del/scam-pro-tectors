@@ -52,6 +52,17 @@
     budgetTop: { label: 'The Budget Diet — TopSurveys review', url: 'https://www.thebudgetdiet.com/topsurveys-review' },
     budgetApp: { label: 'The Budget Diet — AppStation review', url: 'https://www.thebudgetdiet.com/appstation-review' },
     budgetPlay: { label: 'The Budget Diet — Playback Rewards review', url: 'https://www.thebudgetdiet.com/is-playback-rewards-legit' },
+
+    lonestar: { label: 'LoneStar Casino — official site', url: 'https://lonestarcasino.com/' },
+    lonestarApp: { label: 'App Store — Lonestar Casino', url: 'https://apps.apple.com/us/app/lonestar-casino/id6755718101' },
+    lineups: { label: 'Lineups — LoneStar Casino review 2026', url: 'https://www.lineups.com/sweepstakes-casinos/lonestar' },
+    sweepspulse: { label: 'SweepPulse — LoneStar blacklist review', url: 'https://sweepspulse.com/sweepstakes-casinos/lonestar' },
+    truesweeps: { label: 'TrueSweeps — LoneStar hands-on review', url: 'https://truesweeps.com/reviews/lonestar' },
+    slotsfan: { label: 'SlotsFan — LoneStar Casino review', url: 'https://www.slotsfan.com/sweepstakes/lonestar' },
+    covers: { label: 'Covers — LoneStar Casino review', url: 'https://www.covers.com/casino/reviews/lonestar-casino' },
+    rgorg: { label: 'RG.org — LoneStar Casino review', url: 'https://rg.org/casinos/review/lonestar' },
+    sweepskings: { label: 'SweepsKings — LoneStar Casino review', url: 'https://sweepskings.com/reviews/lonestar/' },
+    sweepcasinos: { label: 'SweepCasinos — LoneStar Casino review', url: 'https://sweepcasinos.com/reviews/lonestar-casino' },
   };
 
   const PLATFORM = {
@@ -106,7 +117,7 @@
     payoutLabel: app.payoutLabel || (/offer/i.test(app.category) ? 'Up to 72h per milestone' : 'Per platform terms'),
     reports: 0,
     reportsLabel: 'Public sources only',
-    checked: 'Dec 1, 2026',
+    checked: app.checked || 'Dec 1, 2026',
     flags: app.flags.map(([severity, title, detail]) => ({ severity, title, detail })),
     evidence: app.evidence.map(([text, key, date]) => ({
       summary: true,
@@ -1056,6 +1067,35 @@
       ],
       sources: ['budgetPlay', 'playback'],
       advice: 'Check the redemption screen before investing time. If the points needed are not visible, do not start.',
+    },
+    {
+      id: 'lonestar-casino', name: 'LoneStar Casino', category: 'Games · sweepstakes casino', verdict: 'avoid', score: 30,
+      promise: '100,000 Gold Coins + 2.5 Sweep Coins; redeem from 45 Sweep Coins', promiseLabel: '45 SC minimum',
+      paidLabel: '45 SC gift card / 100 SC cash',
+      platform: 'iOS, web', platformShort: 'iOS · web',
+      payoutNote: 'No standard redemption time published. A 45 SC gift card arrived in 2.5 days in one test; other reports run from next day to about a month, and prizes of $2,500 or more can be paid in installments.',
+      spend: 'None required — Gold Coin bundles optional',
+      threshold: '45 SC', thresholdShort: '45 SC',
+      payoutDays: 3, payoutLabel: '2.5 days in one test · up to a month reported',
+      adLoadLabel: 'No forced ads',
+      callout: 'The operator, RealPlay Tech Inc., is real and some players do get gift cards within days. At the same time, Trustpilot has withdrawn its score after removing fake reviews, and the Illinois Gaming Board has sent a cease-and-desist letter. The ratings split tenfold — 4.3–4.8/5 and 85–91/100 from affiliate sites, 4.0/10 from a hands-on test, and 87 of 126 cashout mentions negative in a July–September 2026 Trustpilot sample.',
+      checked: 'Dec 2, 2026',
+      flags: [
+        ['high', 'Trustpilot pulled its score for fake reviews', 'The 4.4 from about 16,000 reviews that affiliate round-ups still quote is gone: the Trustpilot profile carries a guidelines-breach notice and says a number of fake reviews were removed (checked October 21, 2026). A score produced that way is not player sentiment, whatever number an affiliate page prints.'],
+        ['high', 'Redemptions reported pending for weeks', 'AskGamblers complaints describe $7,600 and $3,581 redemptions pending for more than two weeks, answered with generic processing replies. A July–September 2026 sample of Trustpilot reviews found 87 of 126 cashout mentions negative. No standard redemption time is published; one test received a 45 SC gift card in 2.5 days.'],
+        ['high', 'Illinois cease-and-desist, and no state licence', 'The Illinois Gaming Board sent a cease-and-desist letter on February 4, 2026, alleging that offering online casino games in the state is illegal; no court has ruled on it. The site is not state-licensed, which is why Lineups scores security and fairness 3.9 out of 5.'],
+        ['med', 'The ratings disagree by a factor of ten', 'Affiliate reviews score LoneStar 85/100 (SweepsKings), 91/100 (RG.org), 4.8/5 (Covers), 4.4/5 (SlotsFan) and 8.3/10 (SweepCasinos); Lineups’ own editorial score is 4.3/5. A hands-on test that completed no redemption scored it 4.0/10. The review sites that break it out mark payout speed lowest: 3.8/5 on Lineups, 3.7/5 on Covers.'],
+        ['med', 'The rules let the operator hold and void balances', 'Coins are voided after 60 days of inactivity, only one redemption can be open at a time, payouts are capped at $10,000 a day, prizes of $2,500 or more may be paid in installments, and documents are due within 30 days or the prize can be forfeited. Purchases are optional, so testing it costs time — and these terms decide whether that time becomes a gift card.'],
+      ],
+      evidence: [
+        ['Trustpilot shows no TrustScore for LoneStar: the profile flags a breach of Trustpilot guidelines and says a number of fake reviews were removed. Affiliate reviews still quote a 4.4 from about 16,000 reviews.', 'lineups', 'Oct 21, 2026'],
+        ['The reviewer blacklisted LoneStar in November 2026 and cites AskGamblers complaints about $7,600 and $3,581 redemptions pending for more than two weeks, plus an Illinois Gaming Board cease-and-desist letter dated February 4, 2026.', 'sweepspulse', 'Nov 16, 2026'],
+        ['One hands-on test registered, verified a phone, bought a Gold Coin package and played, but completed no redemption; it scored LoneStar 4.0/10 provisionally, citing a dated interface and weak support.', 'truesweeps', 'Sep 15, 2026'],
+        ['The App Store listing by Realplay LTD shows 4.3 from about 1.4K ratings, an 18+ rating and in-app purchases, and places the app in the free casino chart.', 'lonestarApp', 'accessed Dec 2, 2026'],
+        ['A September 2026 test received a 45 SC grocery gift card 2.5 days after the request; the same review records Reddit reports from next day to about a month, a $45 gift-card and $100 cash minimum, 1x playthrough and a 3.8/5 payout-speed score.', 'lineups', 'Sep–Oct 2026'],
+      ],
+      sources: ['lonestar', 'lonestarApp', 'lineups', 'sweepspulse', 'truesweeps', 'slotsfan', 'covers', 'rgorg', 'sweepskings', 'sweepcasinos'],
+      advice: 'Do not buy coin bundles to reach the floor: at 1 SC = $1, the 45 SC minimum is a $45 gift card, not a wage. If you already hold a balance, request the smallest gift card, upload ID before the 30-day deadline and screenshot every ticket — the documented complaints are about silence and weeks, not money vanishing.',
     },
   ];
 

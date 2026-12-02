@@ -182,10 +182,15 @@ function checkMarkup(apps, checkedDates) {
     fail(`index.html: footer says "All ${footerMatch[1]} dossiers", data has ${total}`);
   }
 
-  if (checkedDates.size !== 1) {
-    fail(`data has ${checkedDates.size} different checked dates (${list([...checkedDates].sort())}); the page and sitemap claim a single "updated" date`);
+  /* Dossiers are dated when checked, so one added on a later day is newer
+     than the rest. The page and the sitemap show the newest check date;
+     older dates are listed as a note, not an error. */
+  const sortedDates = [...checkedDates].sort();
+  if (!sortedDates.length) fail('no dossier has a valid checked date');
+  else if (sortedDates.length > 1) {
+    note(`dossiers carry ${sortedDates.length} check dates (${list(sortedDates)}); the page and sitemap use the newest`);
   }
-  const singleDate = checkedDates.size === 1 ? [...checkedDates][0] : null;
+  const singleDate = sortedDates.length ? sortedDates[sortedDates.length - 1] : null;
 
   const eyebrowMatch = extract(html, /· updated ([A-Z][a-z]{2} \d{1,2}, \d{4})/, 'the hero "updated" date');
   if (eyebrowMatch && singleDate && checkDate(eyebrowMatch[1]) !== singleDate) {
