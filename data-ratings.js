@@ -59,7 +59,7 @@
       appStore: { score: 4.7, count: 'about 4K ratings', checked: 'Dec 2, 2026' },
     },
     'justplay': {
-      appStore: { status: 'none', note: 'JustPlay states the App Store app is not operated by JustPlay; the iOS listing under this name is a different app' },
+      appStore: { status: 'none', note: 'Android-only app; no App Store listing. JustPlay’s own terms say the iOS app under this name is not operated by JustPlay' },
     },
     'amazesmash': {
       appStore: { score: 4.7, count: 'about 5K ratings', checked: 'Dec 2, 2026' },
