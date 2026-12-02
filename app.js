@@ -8,8 +8,8 @@
   // else gets a notice instead of a working page. If you move the site to a
   // new domain, add it here first or the notice will appear on your own site.
   const OFFICIAL_HOSTS = [
-    'payout-dossiers-xb3tae-preview.freebuff.site',
-    'payout-dossiers-xb3tae.freebuff.site',
+    'scam-pro-tectors-bvums9-preview.freebuff.site',
+    'scam-pro-tectors-bvums9.freebuff.site',
     'localhost',
     '127.0.0.1',
   ];
@@ -30,8 +30,8 @@
     body.textContent = 'This is not the Scam Pro-Tectors site. Scores, prices and sources here may be edited, out of date, or missing. Read the real, dated version at ';
 
     const link = document.createElement('a');
-    link.href = 'https://payout-dossiers-xb3tae-preview.freebuff.site/';
-    link.textContent = 'payout-dossiers-xb3tae-preview.freebuff.site';
+    link.href = 'https://scam-pro-tectors-bvums9-preview.freebuff.site/';
+    link.textContent = 'scam-pro-tectors-bvums9-preview.freebuff.site';
     link.style.color = '#ff5533';
     body.append(link);
 

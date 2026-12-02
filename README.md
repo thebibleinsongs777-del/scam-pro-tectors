@@ -12,7 +12,9 @@ All 19 site occurrences read `Scam Pro-Tectors`:
 
 ## Hosting
 
-The site is served from `payout-dossiers-xb3tae-preview.freebuff.site`, under a Sites project named **Payout Dossiers** — the neutral hostname exists because Spectrum's content filter blocks `scam-pro-tectors-bvums9-preview.freebuff.site` on the editor's home connection. The brand on the page is still **Scam Pro-Tectors**. The canonical link, `og:url`, `sitemap.xml` and the host list in `app.js` all point at the new host.
+The site is served from `scam-pro-tectors-bvums9-preview.freebuff.site`. The canonical link, `og:url`, `sitemap.xml` and the host list in `app.js` all point at that one host.
+
+A neutral-hostname experiment was tried on Dec 2, 2026: the site was moved to a **Payout Dossiers** Sites project at `payout-dossiers-xb3tae-preview.freebuff.site` to dodge Spectrum's content filter. The filter blocks that host too (it appears to block live `*.freebuff.site` pages from the editor's connection), so the move bought nothing and the references were reverted. The Payout Dossiers project is retained unpublished; its preview returns 404.
 
 ## Still misspelled
 
