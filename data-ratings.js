@@ -202,6 +202,7 @@
     },
     'bingoblitz': {
       appStore: { score: 4.7, count: 'about 618K ratings', checked: 'Dec 2, 2026' },
+      googlePlay: { status: 'listed', count: 'about 1.44M reviews', note: '50M+ downloads; listing says no real-money prizes', checked: 'Nov 2026' },
     },
     'solitairesmash': {
       appStore: { score: 4.8, count: 'about 238K ratings', checked: 'Dec 2, 2026' },
@@ -355,6 +356,18 @@
         { label: 'SweepsKings', score: '85/100' },
         { label: 'RG.org', score: '91/100' },
       ],
+    },
+    'jackpotgo': {
+      trustpilot: { status: 'none', note: 'not read for this check; SweepsHub describes the player reviews as mostly five-star' },
+      editorial: [
+        { label: 'SweepsGuard', score: 'B' },
+      ],
+    },
+    'crowncoins': {
+      trustpilot: { status: 'none', note: 'a Dec 2026 guide cites about 4.5 from a very large review count; not re-read here' },
+    },
+    'bubblewand': {
+      appStore: { score: 4.8, count: 'about 10K ratings', checked: 'Nov 2025' },
     },
   };
 
